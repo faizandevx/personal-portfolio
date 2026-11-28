@@ -1,4 +1,4 @@
-import { faqs } from "@/content/faq";
+import type { Faq } from "@/content/faq";
 import type { Project } from "@/content/projects";
 import {
   GITHUB_PROFILE_URL,
@@ -115,11 +115,12 @@ export function pageJsonLd({
 export const profileEntity = person;
 
 // The FAQ page's questions and answers, exactly as shown.
-export const faqEntities = faqs.map((faq) => ({
-  "@type": "Question",
-  name: faq.question,
-  acceptedAnswer: { "@type": "Answer", text: faq.answer },
-}));
+export const faqEntities = (faqs: Faq[]) =>
+  faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  }));
 
 // A case study's subject: the project's public source code.
 export const projectEntity = (project: Project) => ({

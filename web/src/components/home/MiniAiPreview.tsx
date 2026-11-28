@@ -2,11 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import AskFaizanChat, { type FallbackReason } from "@/components/home/AskFaizanChat";
 import { WHATSAPP_NUMBER } from "@/lib/site";
 
-// The V21 "Ask Faizan AI" card (design-reference/index.html + app.js). It is a
-// scripted demo: the three answers below are pre-written, and no AI model or
-// external service is called. The card says so in its subtitle and footer.
+// The V21 "Ask Faizan AI" card (design-reference/index.html + app.js).
+// - live (set at build time when Groq and Upstash are configured): the AI chat
+//   (AskFaizanChat).
+// - otherwise, or when the AI is unavailable, rate-limited or out of its daily budget:
+//   the scripted demo. The three answers below are pre-written, and no AI model or
+//   external service is called. The card says so in its subtitle and footer, and after
+//   a fallback its note says why. The fallback is remembered for this browser session
+//   (until the limit resets), so the page doesn't keep sending requests.
 const scripted = {
   work: {
     label: "✦ What does he build?",
@@ -30,7 +36,69 @@ const scripted = {
 type QuestionKey = keyof typeof scripted;
 const questionKeys = Object.keys(scripted) as QuestionKey[];
 
-export default function MiniAiPreview() {
+const FALLBACK_KEY = "ask-faizan-fallback";
+const FALLBACK_NOTES: Record<FallbackReason, string> = {
+  rate_limited:
+    "You’ve reached the limit for AI questions for now, so these are pre-written answers.",
+  quota: "Live AI answers have reached today’s limit, so these are pre-written answers.",
+  unavailable: "Live AI answers are unavailable right now, so these are pre-written answers.",
+};
+
+function storedFallback(): FallbackReason | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FALLBACK_KEY) ?? "null") as {
+      reason?: FallbackReason;
+      until?: number;
+    } | null;
+    if (saved?.reason && saved.reason in FALLBACK_NOTES && Number(saved.until) > Date.now())
+      return saved.reason;
+  } catch {
+    // Storage blocked: the fallback lasts until the page is reloaded.
+  }
+  return null;
+}
+
+export default function MiniAiPreview({ live = false }: { live?: boolean }) {
+  const [fallback, setFallback] = useState<FallbackReason | null>(null);
+
+  useEffect(() => {
+    if (!live) return;
+    const saved = storedFallback();
+    // Deferred so that the switch happens after hydration, never during it.
+    if (saved) queueMicrotask(() => setFallback(saved));
+  }, [live]);
+
+  if (live && !fallback)
+    return (
+      <AskFaizanChat
+        suggestions={questionKeys.map((key) => ({ key, ...scripted[key] }))}
+        onFallback={(reason, retryAfter) => {
+          const seconds = Math.min(Math.max(retryAfter ?? 600, 60), 86_400);
+          try {
+            sessionStorage.setItem(
+              FALLBACK_KEY,
+              JSON.stringify({ reason, until: Date.now() + seconds * 1000 }),
+            );
+          } catch {
+            // Storage blocked: remembered until the page is reloaded.
+          }
+          setFallback(reason);
+        }}
+      />
+    );
+  return <ScriptedPreview note={fallback ? FALLBACK_NOTES[fallback] : null} />;
+}
+
+function ScriptedPreview({ note }: { note: string | null }) {
+  const [announcement, setAnnouncement] = useState("");
+  // Announce why the card changed. The live region exists before its text arrives, so
+  // screen readers read it out.
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => setAnnouncement(note), 150);
+    return () => clearTimeout(timer);
+  }, [note]);
+
   const [selected, setSelected] = useState<QuestionKey>("work");
   // Counts clicks so the V21 answer animation replays on every choice.
   const [answerVersion, setAnswerVersion] = useState(0);
@@ -62,7 +130,12 @@ export default function MiniAiPreview() {
         <span className="mini-ai-demo-pill">DEMO</span>
       </div>
       <div className="mini-ai-conversation">
-        <div className="mini-ai-note">Get a quick introduction to my experience.</div>
+        {note && (
+          <p className="sr-only" role="status">
+            {announcement}
+          </p>
+        )}
+        <div className="mini-ai-note">{note ?? "Get a quick introduction to my experience."}</div>
         <div className="mini-ai-bubble user-bubble" id="miniAiQuestion">
           {question}
         </div>

@@ -1,6 +1,12 @@
 // FAQ questions and answers (design-reference/faq.html). Answers that described the
-// design preview are reworded for visitors; the others are V21's.
-export const faqs = [
+// design preview are reworded for visitors; the others are V21's. The AI assistant
+// answer depends on whether Ask Faizan AI is live (faqsFor, decided at build time).
+export type Faq = { question: string; answer: string };
+
+const AI_ANSWER_LIVE =
+  "No. “Ask Faizan AI” on the homepage is an AI assistant that answers questions using only the public information in this portfolio. Its answers are AI-generated and may contain mistakes, so it isn’t a replacement for contacting Faizan directly. When the AI is unavailable, it shows pre-written answers instead.";
+
+export const faqs: Faq[] = [
   {
     question: "What kind of work does Faizan do?",
     answer:
@@ -42,3 +48,12 @@ export const faqs = [
       "No. Public projects may link to GitHub, while private, client, or banking projects may only have authorized summaries and non-confidential case studies.",
   },
 ];
+
+export const faqsFor = (liveAi: boolean): Faq[] =>
+  liveAi
+    ? faqs.map((faq) =>
+        faq.question === "Is the AI assistant a real person?"
+          ? { ...faq, answer: AI_ANSWER_LIVE }
+          : faq,
+      )
+    : faqs;

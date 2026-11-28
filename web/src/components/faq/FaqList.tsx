@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { faqs } from "@/content/faq";
+import type { Faq } from "@/content/faq";
 
 // The V21 single-open FAQ accordion (design-reference/app.js, V14). Opening an
 // answer closes the previous one at the same time; closed answers are inert.
-export default function FaqList() {
+export default function FaqList({ faqs }: { faqs: Faq[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (

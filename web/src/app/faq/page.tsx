@@ -2,6 +2,8 @@ import Link from "next/link";
 import FaqList from "@/components/faq/FaqList";
 import InsideHero from "@/components/hero/InsideHero";
 import JsonLd from "@/components/seo/JsonLd";
+import { faqsFor } from "@/content/faq";
+import { isAskFaizanConfigured } from "@/lib/ask-faizan/config";
 import { pageMetadata } from "@/lib/site";
 import { faqEntities, pageJsonLd } from "@/lib/structured-data";
 
@@ -13,6 +15,8 @@ export const metadata = pageMetadata(title, description, "/faq");
 
 // FAQ page (design-reference/faq.html), with visitor-facing wording.
 export default function FaqPage() {
+  // Prerendered: the AI answer follows the build's Ask Faizan AI configuration.
+  const faqs = faqsFor(isAskFaizanConfigured());
   return (
     <>
       <JsonLd
@@ -22,7 +26,7 @@ export default function FaqPage() {
           description,
           type: "FAQPage",
           trail: [["FAQ", "/faq"]],
-          mainEntity: faqEntities,
+          mainEntity: faqEntities(faqs),
         })}
       />
       <main id="main-content">
@@ -54,7 +58,7 @@ export default function FaqPage() {
                 Get in touch <span aria-hidden="true">↗</span>
               </Link>
             </div>
-            <FaqList />
+            <FaqList faqs={faqs} />
           </div>
         </section>
         <section className="section faq-end-cta">

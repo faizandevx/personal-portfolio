@@ -53,6 +53,12 @@ downloaded. Run them against the dev server: the suites hide the dev-only Next.j
 the production build's CSS minification causes small, accepted anti-aliasing differences
 (see CLAUDE.md).
 
+The dev server must run **without** the Ask Faizan AI variables (`GROQ_API_KEY`,
+`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). With them, the homepage shows the live chat
+and the FAQ its live answer, and the `contact` and `pages` suites, which compare the scripted card
+and the FAQ with V21, fail by design. Rename `web/.env.local` before a run if it contains them. The
+live chat has its own suite: `npm run test:ask-faizan` (`tests/ask-faizan/run.cjs`).
+
 ## Approved differences
 
 V21 is the baseline. Where the user approved a deviation (CLAUDE.md, "Approved design

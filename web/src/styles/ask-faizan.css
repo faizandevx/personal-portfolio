@@ -1,0 +1,213 @@
+/*
+ * Ask Faizan AI live chat (approved 2026-11-28, CLAUDE.md change 33). Only the parts the
+ * V21 card doesn't have: the scrolling conversation, answer links, the AI pill, the
+ * typing indicator, retry, the question box, the privacy note and Clear chat. Everything
+ * else is the V21 card (.mini-ai-*) unchanged, so the scripted demo is untouched.
+ */
+.mini-ai-thread {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.mini-ai-thread:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -3px;
+}
+.mini-ai-welcome {
+  margin-top: 0;
+}
+.mini-ai-user-turn {
+  margin-top: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mini-ai-answer-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mini-ai-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 9px;
+}
+.mini-ai-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f97338;
+}
+
+.mini-ai-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mini-ai-link,
+.mini-ai-retry {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--orange);
+  background: var(--panel);
+  border: 1px solid rgba(249, 115, 56, 0.3);
+  border-radius: 999px;
+  padding: 5px 10px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.mini-ai-link:hover,
+.mini-ai-link:focus-visible,
+.mini-ai-retry:hover,
+.mini-ai-retry:focus-visible {
+  background: var(--halo);
+  border-color: rgba(249, 115, 56, 0.5);
+}
+.mini-ai-retry {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: inherit;
+}
+
+.mini-ai-typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 46px;
+}
+.mini-ai-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f97338;
+  animation: mini-ai-typing 1s ease-in-out infinite;
+}
+.mini-ai-typing-dot:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.mini-ai-typing-dot:nth-child(4) {
+  animation-delay: 0.3s;
+}
+@keyframes mini-ai-typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.mini-ai-live .mini-ai-question:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.mini-ai-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.mini-ai-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 15px;
+  transition: border-color 0.2s;
+}
+.mini-ai-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.mini-ai-input:focus {
+  border-color: rgba(249, 115, 56, 0.5);
+}
+.mini-ai-send {
+  flex: none;
+  width: 41px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #ff9a5c, #ee6b37);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.mini-ai-send svg {
+  width: 18px;
+  height: 18px;
+}
+.mini-ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mini-ai-privacy {
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 9px 4px 0;
+}
+
+.mini-ai-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mini-ai-clear {
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.mini-ai-clear:hover,
+.mini-ai-clear:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .mini-ai-thread {
+    max-height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-ai-typing-dot {
+    animation: none;
+    opacity: 0.7;
+  }
+  .mini-ai-link,
+  .mini-ai-retry,
+  .mini-ai-input,
+  .mini-ai-send {
+    transition: none;
+  }
+}

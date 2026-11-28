@@ -31,6 +31,8 @@
 @import "../styles/legacy-compat.css";
 /* User-approved deviations from V21, each scoped to a modifier class */
 @import "../styles/approved-changes.css";
+/* Ask Faizan AI live chat (only the elements the V21 card doesn't have) */
+@import "../styles/ask-faizan.css";
 /*
  * Reference design tokens exposed to Tailwind for the later, gradual
  * conversion. Values resolve to the CSS variables defined by the V21

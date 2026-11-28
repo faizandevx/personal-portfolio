@@ -1,11 +1,13 @@
 import Link from "next/link";
 import MiniAiPreview from "@/components/home/MiniAiPreview";
 import WhatsAppChat from "@/components/home/WhatsAppChat";
+import { isAskFaizanConfigured } from "@/lib/ask-faizan/config";
 
 // The V21 home "Contact" section (design-reference/index.html, #home-contact).
 // Approved Phase 2 change: the label has no "04 /" prefix and uses the larger
 // home-section-label size. "Let's Chat" opens a WhatsApp chat with the approved
-// public number; the Ask Faizan AI card is a scripted demo until a real assistant exists.
+// public number. The Ask Faizan AI card is the live assistant when Groq and Upstash are
+// configured (decided at build time), and the scripted demo otherwise.
 export default function HomeContactSection() {
   return (
     <section
@@ -36,7 +38,7 @@ export default function HomeContactSection() {
             conversations about interesting opportunities
           </div>
         </div>
-        <MiniAiPreview />
+        <MiniAiPreview live={isAskFaizanConfigured()} />
       </div>
     </section>
   );

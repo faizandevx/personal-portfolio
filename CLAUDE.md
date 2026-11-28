@@ -4,6 +4,15 @@ Project: personal portfolio for **Faizan Ali — Software Engineer & IT Project 
 This is a migration of the approved V21 static design (`design-reference/`) to Next.js in `web/`.
 See `README.md` for commands and phase status.
 
+## Communication preference (set by the user on 2026-11-28)
+
+- Talk to the user in **Roman Urdu**: explanations, progress updates, questions and final reports.
+- Code, variable names, comments, documentation, website UI text, error messages and tests stay in
+  professional **English**.
+- Never add Roman Urdu (or other extra-language) content to the website unless the user
+  specifically asks for a content-language change. Ask Faizan AI answers in English by default.
+- Keep replies concise and professional; avoid unnecessary explanation.
+
 ## Non-negotiable rules
 
 1. **`design-reference/` is read-only.** Never edit, move, rename, reformat or delete anything in
@@ -20,7 +29,9 @@ See `README.md` for commands and phase status.
 5. **No fake functionality.** Demo-only features (contact delivery, AI) must be clearly marked as
    unavailable or scripted until they are really connected. The CV download and WhatsApp are
    connected (changes 24 and 30). Contact delivery is built (change 31) but says "sent" only after
-   the email provider accepts a message; without a key the form stays mailto.
+   the email provider accepts a message; without a key the form stays mailto. Ask Faizan AI is
+   live only when Groq and Upstash are configured (change 33); otherwise, and whenever the AI is
+   unavailable or over its limits, the card is the clearly labelled scripted demo.
 6. **No confidential data.** Never publish private repository URLs, client or banking
    implementation details, internal names, or credentials. Private projects get summaries only.
 7. **Keep the docs accurate.** Update `README.md` (phase status, commands, structure) and this
@@ -360,6 +371,58 @@ intentional differences.
       options (and starts no mailto), the Gmail URL and mailto, closing, the keyboard flow, axe while
       open, the pill and the hover lift. Gmail is stubbed in the test.
 
+**Ask Faizan AI v1** (approved 2026-11-28; implemented locally, not committed or deployed)
+
+33. Live AI portfolio assistant (Groq + Upstash Redis free tiers). See README "Ask Faizan AI".
+    - **Modes.** The homepage is prerendered, so the mode is decided at build time:
+      `HomeContactSection` passes `live={isAskFaizanConfigured()}` (all of `GROQ_API_KEY`,
+      `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). **Without them nothing changes:** the V21
+      scripted card, its DOM and text are as before, `/api/ask-faizan` answers 503 `not_configured`,
+      and FAQ #7 keeps its scripted-demo answer. Redeploy after changing the variables.
+    - **Live card** (`home/AskFaizanChat.tsx`, styles only for new elements in
+      `styles/ask-faizan.css`): same V21 card, heading "Ask Faizan AI", subtitle "AI-powered portfolio
+      guide", a subtle "AI" pill instead of DEMO, footer "AI-generated answers · Based on Faizan's public
+      portfolio", a welcome bubble, the three V21 chips (now asking the AI), a compact question box
+      (500 characters) with a send button, a privacy note ("processed by an external AI provider
+      (Groq)… don't share personal or sensitive information… may contain mistakes"), a typing
+      indicator, Retry, and "Clear chat". The conversation scrolls inside the card (max 340px, 300px
+      at ≤560px, keyboard-focusable). Answers are plain text; links are buttons from the allowlist
+      only (`lib/ask-faizan/links.ts`: the 7 site routes, the CV, LinkedIn, GitHub, WhatsApp, the
+      email mailto). Screen readers hear answers through a polite status region.
+    - **Fallback.** Rate limit, daily quota, Redis or provider unavailable, or three failures in a
+      row switch the card to the scripted demo, whose note says why (announced). The fallback is
+      remembered in `sessionStorage` until the limit resets, so nothing is re-sent. Busy (429),
+      timeout and provider errors show Retry instead.
+    - **Server** (`app/api/ask-faizan/route.ts`, `lib/ask-faizan/*`): same-origin JSON only, 24 KB
+      body, at most 8 messages, questions ≤500 characters, only `user`/`assistant` roles, alternating
+      turns. Assistant turns must carry the server's HMAC signature (no forged history). The system
+      prompt and knowledge base are server-side. Groq Chat Completions with plain `fetch`: model
+      `GROQ_MODEL` limited to `openai/gpt-oss-120b` (default) or `openai/gpt-oss-20b`,
+      `reasoning_effort: "low"`, `include_reasoning: false`, `max_completion_tokens: 900`,
+      temperature 0.4, no tools, 15 s timeout, one attempt. Output: the `LINKS:` line becomes
+      allowlisted ids (plus keyword suggestions from the question), Markdown is stripped, answers
+      over 1,600 characters are cut, and answers that contain secrets, variable names, prompt text
+      or the term removed by change 17 are replaced by a safe answer. Logs carry statuses only.
+    - **Rate limiting** (`lib/ask-faizan/rate-limit.ts`, Upstash REST `/multi-exec`): per visitor 6
+      per 10 minutes (sliding window) and one request at a time; site-wide 3 per minute, 150 per UTC
+      day and 150,000 provider tokens per day (Groq's free tier was 200K TPD for GPT-OSS when
+      checked). Visitors are keyed HMAC hashes of the IP; on Vercel the IP comes from
+      `x-vercel-forwarded-for`/`x-real-ip`. Redis missing or failing means **no AI** (503), never
+      unlimited AI. Redis stores only expiring counters, never messages or IPs.
+    - **Knowledge base** (`lib/ask-faizan/knowledge.ts`): only what the site and the public CV show,
+      with a source per section. Left out on purpose: the CV's bank vendor project names, payment
+      and core systems, location; the CV's POS System and SkillOrbit projects; the CV's internship
+      and its Feb 2025 start and "Full Stack Developer" title (the site's Mar 2025 and "Software
+      Developer" are used); salary, availability, certifications, awards. The word removed by change
+      17 never appears in `web/src`; the output filter matches it with a spaced pattern.
+    - **Privacy.** The conversation is kept only in the page's memory (gone on reload); Clear chat
+      empties it; only the last 7 messages are sent. No database, analytics or transcript storage.
+    - **FAQ #7** has a live variant (`faqsFor(liveAi)` in `content/faq.ts`, used by the FAQ page and
+      its JSON-LD), so the FAQ never calls the live AI "scripted".
+    - **Tests:** `npm run test:ask-faizan` (own builds with mock Groq on :4310 and mock Upstash on
+      :4311, served on :3003, then a normal rebuild). Mock answers prove the integration, not the
+      real model's accuracy (118 checks, about 8 minutes). Not part of `test:regression`.
+
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
 `display:none`, so tests after client-side navigation must target visible elements (`h1:visible`).
@@ -444,6 +507,14 @@ Read this first when resuming after a compaction or in a new session.
   Sensitive) on Vercel; committed with the user's approval as "feat(contact): enable secure direct email
   delivery via Resend", pushed and deployed. Next step: the user sends one real test message and
   confirms it in Gmail. Do not claim delivery works until they do.
+- **Ask Faizan AI v1 (2026-11-28):** change 33, implemented locally on top of `21b788b`. Not
+  committed, pushed or deployed. Verified 2026-11-28: `npm run test:ask-faizan` 118/118 (mock
+  Groq + Upstash; the build at its end is the normal production build), `contact` 73, `homepage` 52
+  and `pages` 378 (503/503 on the key-less dev server, scripted card and FAQ unchanged), lint,
+  typecheck, format, and no secrets in `.next/static`. Next step: the user creates the Groq key and the Upstash database,
+  puts them in `web/.env.local`, evaluates the real model on localhost (README "Ask Faizan AI"),
+  then approves commit and deployment separately. `faizan-portfolio-photos.zip` in the repo root
+  is untracked on purpose: never stage it.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
@@ -493,4 +564,5 @@ Read this first when resuming after a compaction or in a new session.
 ## Commands (run in `web/`)
 
 `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format:check` ·
-`npm run test:e2e` · `npm run test:visual` · `npm run test:regression` · `npm run reference`
+`npm run test:e2e` · `npm run test:visual` · `npm run test:regression` · `npm run reference` ·
+`npm run test:contact-delivery` · `npm run test:ask-faizan`
