@@ -37,6 +37,47 @@ const AI_VARS = [...Object.keys(MOCK_ENV), "GROQ_MODEL"];
 const CSP = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
 const SCRIPTED_FAQ =
   "No. “Ask Faizan AI” on the homepage is a scripted demo with pre-written answers about this portfolio. It isn’t a live AI, and it isn’t a replacement for contacting Faizan directly.";
+// The homepage "Selected work" Ask Faizan AI card in each mode, measured at five widths.
+const LIVE_WORK_TEXT =
+  "Now live: an AI assistant that answers questions about my public experience, skills and projects.";
+const PLANNED_WORK_TEXT =
+  "Planned: an AI-powered assistant to guide recruiters through verified portfolio content.";
+let workLive = [];
+async function workCard(browser) {
+  const out = [];
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [360, 740],
+  ]) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const p = await ctx.newPage();
+    await p.goto(APP, { waitUntil: "networkidle" });
+    out.push(
+      await p.evaluate((width) => {
+        const card = [...document.querySelectorAll("#home-work .bento-card")].find(
+          (c) => c.querySelector("h3")?.textContent === "Ask Faizan AI",
+        );
+        const size = (el) => {
+          const r = el.getBoundingClientRect();
+          return `${Math.round(r.width)}x${Math.round(r.height)}`;
+        };
+        return {
+          width,
+          text: card.querySelector("p").textContent,
+          href: card.getAttribute("href"),
+          card: size(card),
+          grid: size(card.parentElement),
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      }, width),
+    );
+    await ctx.close();
+  }
+  return out;
+}
 let failures = 0;
 let total = 0;
 const check = (name, ok, detail = "") => {
@@ -1149,6 +1190,12 @@ function bundleLeaks() {
       );
       await ctx.close();
     }
+    workLive = await workCard(b);
+    check(
+      "Selected work (live build): the Ask Faizan AI card says it is live, still links to /about",
+      workLive.every((w) => w.text === LIVE_WORK_TEXT && w.href === "/about" && w.overflow <= 0),
+      JSON.stringify(workLive),
+    );
     await b.close();
   } finally {
     await stop(server);
@@ -1207,6 +1254,23 @@ function bundleLeaks() {
     check(
       "no AI variables: FAQ #7 keeps the scripted-demo answer",
       (await p.textContent("#faq-panel-7")).includes(SCRIPTED_FAQ),
+    );
+    const workScripted = await workCard(b);
+    check(
+      "Selected work (no AI variables): the card keeps the approved 'Planned' text",
+      workScripted.every((w) => w.text === PLANNED_WORK_TEXT && w.href === "/about"),
+      JSON.stringify(workScripted),
+    );
+    check(
+      "Selected work: the live wording keeps the layout (same card and grid sizes at 1440, 1024, 768, 390 and 360px)",
+      workLive.length === workScripted.length &&
+        workLive.every(
+          (w, i) => w.card === workScripted[i].card && w.grid === workScripted[i].grid,
+        ),
+      JSON.stringify({
+        live: workLive.map((w) => [w.card, w.grid]),
+        scripted: workScripted.map((w) => [w.card, w.grid]),
+      }),
     );
     await b.close();
   } finally {

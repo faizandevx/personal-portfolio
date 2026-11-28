@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { isAskFaizanConfigured } from "@/lib/ask-faizan/config";
 
 // The V21 home "Selected work" section (design-reference/index.html, #home-work).
 // Approved Phase 2 change: the label has no "02 /" prefix and uses the larger
 // home-section-label size. Links use the final routes. Approved Phase 4 wording
 // replaces the intro and featured-card text that described the design preview.
+// The Ask Faizan AI card follows the build's AI mode (CLAUDE.md, change 33): "Now live"
+// when the assistant is configured, the approved "Planned" text otherwise.
 export default function SelectedWorkSection() {
+  const liveAi = isAskFaizanConfigured();
   return (
     <section className="section" id="home-work">
       <div className="container">
@@ -39,8 +43,9 @@ export default function SelectedWorkSection() {
             <div className="card-icon">✳</div>
             <h3>Ask Faizan AI</h3>
             <p>
-              Planned: an AI-powered assistant to guide recruiters through verified portfolio
-              content.
+              {liveAi
+                ? "Now live: an AI assistant that answers questions about my public experience, skills and projects."
+                : "Planned: an AI-powered assistant to guide recruiters through verified portfolio content."}
             </p>
             <span className="card-arrow">↗</span>
           </Link>

@@ -419,9 +419,13 @@ intentional differences.
       empties it; only the last 7 messages are sent. No database, analytics or transcript storage.
     - **FAQ #7** has a live variant (`faqsFor(liveAi)` in `content/faq.ts`, used by the FAQ page and
       its JSON-LD), so the FAQ never calls the live AI "scripted".
+    - **Selected work card** (approved 2026-11-29, `home/SelectedWorkSection.tsx`): with the AI
+      configured, the Ask Faizan AI card reads "Now live: an AI assistant that answers questions
+      about my public experience, skills and projects."; without it, the approved "Planned: …"
+      text. Same link (`/about`), styling and card sizes (checked at five widths).
     - **Tests:** `npm run test:ask-faizan` (own builds with mock Groq on :4310 and mock Upstash on
       :4311, served on :3003, then a normal rebuild). Mock answers prove the integration, not the
-      real model's accuracy (118 checks, about 8 minutes). Not part of `test:regression`.
+      real model's accuracy (121 checks, about 8 minutes). Not part of `test:regression`.
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
@@ -507,14 +511,14 @@ Read this first when resuming after a compaction or in a new session.
   Sensitive) on Vercel; committed with the user's approval as "feat(contact): enable secure direct email
   delivery via Resend", pushed and deployed. Next step: the user sends one real test message and
   confirms it in Gmail. Do not claim delivery works until they do.
-- **Ask Faizan AI v1 (2026-11-28):** change 33, implemented locally on top of `21b788b`. Not
-  committed, pushed or deployed. Verified 2026-11-28: `npm run test:ask-faizan` 118/118 (mock
-  Groq + Upstash; the build at its end is the normal production build), `contact` 73, `homepage` 52
-  and `pages` 378 (503/503 on the key-less dev server, scripted card and FAQ unchanged), lint,
-  typecheck, format, and no secrets in `.next/static`. Next step: the user creates the Groq key and the Upstash database,
-  puts them in `web/.env.local`, evaluates the real model on localhost (README "Ask Faizan AI"),
-  then approves commit and deployment separately. `faizan-portfolio-photos.zip` in the repo root
-  is untracked on purpose: never stage it.
+- **Ask Faizan AI v1 (2026-11-28):** change 33, released as `e56374d` + `84b4851`, pushed and live
+  on production (Vercel Production has the four AI variables; verified 2026-11-28 with 3 real
+  questions, Upstash counters, a bundle scan and smoke checks). Real-model localhost testing passed.
+  Tests: `npm run test:ask-faizan` (rename `web/.env.local` first; the suite refuses to run while it
+  sets AI variables), plus `contact`, `homepage` and `pages` on the key-less dev server.
+  `faizan-portfolio-photos.zip` in the repo root is untracked on purpose: never stage it.
+- **Selected work "Now live" wording (2026-11-29):** local, not committed. `test:ask-faizan`
+  121/121, `work-skills` 72 and `homepage` 52, lint, typecheck, format, build.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git

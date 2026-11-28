@@ -65,7 +65,7 @@ npm run test:regression -- hero contact   # selected suites
 npm run test:regression:list              # suites and expected check counts
 npm run test:regression:parallel          # same checks, up to 3 suites at once (faster)
 npm run test:contact-delivery             # contact form delivery with a mock provider (61 checks, own build)
-npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (118 checks, own builds, about 8 min)
+npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (121 checks, own builds, about 8 min)
 ```
 
 ## Tech stack
