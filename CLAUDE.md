@@ -371,7 +371,7 @@ intentional differences.
       options (and starts no mailto), the Gmail URL and mailto, closing, the keyboard flow, axe while
       open, the pill and the hover lift. Gmail is stubbed in the test.
 
-**Ask Faizan AI v1** (approved 2026-11-28; implemented locally, not committed or deployed)
+**Ask Faizan AI v1** (approved 2026-11-28; released and live since 2026-11-28)
 
 33. Live AI portfolio assistant (Groq + Upstash Redis free tiers). See README "Ask Faizan AI".
     - **Modes.** The homepage is prerendered, so the mode is decided at build time:
@@ -427,8 +427,9 @@ intentional differences.
       :4311, served on :3003, then a normal rebuild). Mock answers prove the integration, not the
       real model's accuracy (171 checks, about 10 minutes). Not part of `test:regression`.
 
-34. Floating Ask Faizan AI widget (approved 2026-11-29; local, not committed). Frontend only: same
-    `/api/ask-faizan`, Groq model, knowledge base, Upstash limits, validation and link allowlist.
+34. Floating Ask Faizan AI widget (approved 2026-11-29; released 2026-11-30 as `ed03994`, live).
+    Frontend only: same `/api/ask-faizan`, Groq model, knowledge base, Upstash limits, validation
+    and link allowlist.
     - **Shared conversation** (`context/AskFaizanContext.tsx`, `AskFaizanProvider` in the root
       layout, `live={isAskFaizanConfigured()}`): messages, pending, failure, fallback and the
       request logic (moved out of the chat component) live here, so the homepage card and the
@@ -457,7 +458,8 @@ intentional differences.
       usable. Fade/slide-in, off for reduced motion.
     - **No automatic requests:** nothing on load, open or navigation; only a submitted question.
     - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (171 checks with
-      the rest of the suite).
+      the rest of the suite). The on-screen keyboard behaviour on a real phone is not covered by
+      the automated tests; the real iPhone check is still **pending** (see the status below).
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
@@ -550,8 +552,14 @@ Read this first when resuming after a compaction or in a new session.
   sets AI variables), plus `contact`, `homepage` and `pages` on the key-less dev server.
   `faizan-portfolio-photos.zip` in the repo root is untracked on purpose: never stage it.
 - **Selected work "Now live" wording (2026-11-29):** released as `211b584` and live.
-- **Floating widget (2026-11-29):** change 34, local only, awaiting the user's visual review and
-  approval for commit and deployment.
+- **Floating widget (2026-11-29):** change 34, committed as the signed `ed03994`, pushed with the
+  user's approval and deployed to Vercel Production on 2026-11-30. Live checks passed with 2 real AI
+  questions: launcher and panel at desktop and phone widths in both themes, focus handling, the
+  shared conversation across client-side navigation and with the homepage card, Clear chat, no
+  request on load or open, and no browser errors. Contact form mode, WhatsApp, CV, SEO, security
+  headers, cross-origin API protection and a bundle secret scan also passed. **Pending:** the
+  real iPhone keyboard test (question box above the on-screen keyboard). Do not report it as passed
+  until the user confirms it on the device.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git

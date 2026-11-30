@@ -453,6 +453,9 @@ widget.
   - Motion is turned off for visitors who prefer reduced motion.
 - **Limitation:** the on-screen keyboard is handled with `visualViewport`, which the automated tests
   cannot open, so check it on a real phone.
+- **Status:** live on production since 2026-11-30 (commit `ed03994`). Automated and live checks
+  passed at desktop and phone widths in both themes. The real iPhone keyboard check is still
+  **pending**.
 
 ### Setup (once, by the site owner)
 
