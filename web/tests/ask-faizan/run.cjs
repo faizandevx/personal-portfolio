@@ -20,6 +20,7 @@ const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { launch, SHOTS_DIR } = require("../regression/harness.cjs");
+const widgetChecks = require("./widget.cjs");
 
 const WEB_DIR = path.resolve(__dirname, "../..");
 const APP = "http://localhost:3003";
@@ -831,7 +832,8 @@ function bundleLeaks() {
       return { ctx, p, errs, apiCalls };
     };
     const card = ".mini-ai-preview";
-    const statusText = (p) => p.locator(`${card} [role=status]`).textContent();
+    // One announcer for the card and the widget (AskFaizanContext).
+    const statusText = (p) => p.locator("#ask-faizan-status").textContent();
     const overflow = (p) =>
       p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const waitAnswers = (p, n) =>
@@ -1099,7 +1101,7 @@ function bundleLeaks() {
       await sleep(400);
       const fb = await p.evaluate(() => ({
         note: document.querySelector(".mini-ai-note")?.textContent,
-        status: document.querySelector('.mini-ai-preview [role="status"]')?.textContent,
+        status: document.getElementById("ask-faizan-status")?.textContent,
         text: document.querySelector(".mini-ai-preview").textContent,
       }));
       const before = apiCalls.length;
@@ -1168,6 +1170,19 @@ function bundleLeaks() {
       );
       await second.ctx.close();
     }
+    redis.freeMinute = true;
+    await widgetChecks({
+      b,
+      APP,
+      SHOTS_DIR,
+      check,
+      groq,
+      setGroq,
+      resetRedis,
+      redis,
+      today,
+      sleep,
+    });
     {
       const ctx = await b.newContext();
       const p = await ctx.newPage();
@@ -1249,6 +1264,17 @@ function bundleLeaks() {
           "He has worked on digital banking projects involving customer channels, service integrations, and coordination across technical teams." &&
         calls.length === 0,
       JSON.stringify(home),
+    );
+    const widgetless = [];
+    for (const path of ["/", "/about", "/experience", "/contact", "/faq"]) {
+      await p.goto(APP + path, { waitUntil: "networkidle" });
+      if (await p.evaluate(() => !!document.querySelector(".ask-widget, #ask-faizan-status")))
+        widgetless.push(path);
+    }
+    check(
+      "no AI variables: no floating widget and no AI announcer on any page (V21 pages unchanged)",
+      widgetless.length === 0,
+      widgetless.join(", "),
     );
     await p.goto(`${APP}/faq`, { waitUntil: "networkidle" });
     check(

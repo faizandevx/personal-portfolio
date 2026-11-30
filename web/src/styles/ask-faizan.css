@@ -211,3 +211,206 @@
     transition: none;
   }
 }
+
+/*
+ * Floating Ask Faizan AI widget (approved 2026-11-29, CLAUDE.md change 34): a launcher in
+ * the bottom-right corner and a non-modal chat panel above it, rendered in live builds
+ * only. It reuses the card (.mini-ai-*) inside the panel. z-index 60 keeps it under the
+ * mobile drawer (65), the headers (75–95) and the CV modal (150).
+ */
+.mini-ai-heading-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.ask-widget {
+  --ask-gap: max(20px, calc(env(safe-area-inset-bottom) + 14px));
+  --ask-side: max(20px, calc(env(safe-area-inset-right) + 14px));
+  --ask-launcher: 56px;
+}
+.ask-widget-launcher {
+  position: fixed;
+  right: var(--ask-side);
+  bottom: var(--ask-gap);
+  z-index: 60;
+  width: var(--ask-launcher);
+  height: var(--ask-launcher);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(249, 115, 56, 0.32);
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s;
+}
+.ask-widget-launcher:hover,
+.ask-widget-launcher:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(249, 115, 56, 0.6);
+}
+.ask-widget-launcher:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+.ask-widget-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #ff9a5c, #ee6b37);
+}
+.ask-widget-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.ask-widget-tooltip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translate(4px, -50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 11px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.ask-widget-launcher:hover .ask-widget-tooltip,
+.ask-widget-launcher:focus-visible .ask-widget-tooltip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.ask-widget[data-open="true"] .ask-widget-tooltip {
+  display: none;
+}
+
+.ask-widget-panel {
+  position: fixed;
+  right: var(--ask-side);
+  bottom: calc(var(--ask-gap) + var(--ask-launcher) + 12px);
+  z-index: 60;
+  width: min(390px, calc(100vw - 32px));
+  /* Stays below the floating header (about 96px from the top). */
+  height: min(
+    640px,
+    calc(var(--ask-viewport, 100dvh) - var(--ask-gap) - var(--ask-launcher) - 108px)
+  );
+  display: flex;
+  flex-direction: column;
+  border-radius: 25px;
+  outline: none;
+  animation: ask-panel-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ask-widget-panel:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+@keyframes ask-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.mini-ai-in-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+}
+.mini-ai-in-panel:hover {
+  transform: none;
+}
+.mini-ai-in-panel .mini-ai-heading {
+  padding: 15px 16px 15px 18px;
+}
+.mini-ai-in-panel .mini-ai-conversation {
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 14px;
+}
+.mini-ai-in-panel .mini-ai-suggestions {
+  padding: 12px 18px 14px;
+}
+.mini-ai-in-panel .mini-ai-footer {
+  padding: 12px 18px;
+}
+.ask-widget-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.ask-widget-close svg {
+  width: 16px;
+  height: 16px;
+}
+.ask-widget-close:hover,
+.ask-widget-close:focus-visible {
+  color: var(--orange);
+  border-color: rgba(249, 115, 56, 0.45);
+}
+
+@media (max-width: 560px) {
+  .ask-widget {
+    --ask-gap: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+    --ask-side: max(16px, calc(env(safe-area-inset-right) + 10px));
+    --ask-launcher: 52px;
+  }
+  /* The panel fills the width above the keyboard; its close button replaces the launcher. */
+  .ask-widget-panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: calc(var(--ask-keyboard, 0px) + max(10px, env(safe-area-inset-bottom)));
+    height: calc(var(--ask-viewport, 100dvh) - 88px - max(10px, env(safe-area-inset-bottom)));
+  }
+  .ask-widget[data-open="true"] .ask-widget-launcher {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-widget-launcher,
+  .ask-widget-tooltip,
+  .ask-widget-close {
+    transition: none;
+  }
+  .ask-widget-launcher:hover,
+  .ask-widget-launcher:focus-visible {
+    transform: none;
+  }
+  .ask-widget-panel {
+    animation: none;
+  }
+}

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import MiniAiPreview from "@/components/home/MiniAiPreview";
 import WhatsAppChat from "@/components/home/WhatsAppChat";
-import { isAskFaizanConfigured } from "@/lib/ask-faizan/config";
 
 // The V21 home "Contact" section (design-reference/index.html, #home-contact).
 // Approved Phase 2 change: the label has no "04 /" prefix and uses the larger
@@ -38,7 +37,7 @@ export default function HomeContactSection() {
             conversations about interesting opportunities
           </div>
         </div>
-        <MiniAiPreview live={isAskFaizanConfigured()} />
+        <MiniAiPreview />
       </div>
     </section>
   );

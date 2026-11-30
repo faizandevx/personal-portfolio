@@ -425,7 +425,39 @@ intentional differences.
       text. Same link (`/about`), styling and card sizes (checked at five widths).
     - **Tests:** `npm run test:ask-faizan` (own builds with mock Groq on :4310 and mock Upstash on
       :4311, served on :3003, then a normal rebuild). Mock answers prove the integration, not the
-      real model's accuracy (121 checks, about 8 minutes). Not part of `test:regression`.
+      real model's accuracy (171 checks, about 10 minutes). Not part of `test:regression`.
+
+34. Floating Ask Faizan AI widget (approved 2026-11-29; local, not committed). Frontend only: same
+    `/api/ask-faizan`, Groq model, knowledge base, Upstash limits, validation and link allowlist.
+    - **Shared conversation** (`context/AskFaizanContext.tsx`, `AskFaizanProvider` in the root
+      layout, `live={isAskFaizanConfigured()}`): messages, pending, failure, fallback and the
+      request logic (moved out of the chat component) live here, so the homepage card and the
+      widget show one conversation, also across client-side navigation. Memory only (a reload
+      ends it); only the fallback marker uses `sessionStorage`. One request at a time from either
+      interface (a second submit is refused and its text stays in its box). Clear chat clears both.
+      One announcer, `#ask-faizan-status`, for both interfaces.
+    - **Components** (`components/ask-faizan/`): `AskFaizanChat` (variants `card` / `panel`; the
+      card keeps `#ask-faizan-question`, the panel uses `#ask-faizan-panel-question`),
+      `ScriptedPreview` (the card variant keeps V21's markup and ids; the panel variant has none of
+      the V21 ids), `AskFaizanWidget`. `home/MiniAiPreview.tsx` picks the card's mode from the
+      context. Questions and scripted answers: `content/ask-faizan.ts`.
+    - **Live builds only.** Without the AI variables the provider renders nothing and there is no
+      widget, so V21 parity and every regression suite are unchanged.
+    - **Launcher:** fixed bottom-right (20px, or 16px at ≤560px, plus safe-area insets), 56px (52px)
+      glass circle with an orange-gradient chat icon, z-index 60 (under the drawer overlay 65, the
+      headers and the CV modal). Hover lift and focus outline, "Ask Faizan AI" tooltip (aria-hidden;
+      the button is "Open/Close Ask Faizan AI" with `aria-expanded`/`aria-controls`). Closed on load.
+    - **Panel:** a non-modal `role="dialog"` labelled "Ask Faizan AI", the card's chat with a close
+      button in the heading. Desktop and tablet: ≤390px wide above the launcher, up to 640px tall
+      and never above 96px from the top (the floating header stays clear). ≤560px: 10px from both
+      edges, launcher hidden, height follows `visualViewport` (`--ask-viewport`, `--ask-keyboard`)
+      so the question box stays above the on-screen keyboard. Opening focuses the question box
+      (pointer: fine) or the panel (touch); Escape or close returns focus to the launcher, after
+      the re-render (on phones the launcher is hidden while the panel is open). The page stays
+      usable. Fade/slide-in, off for reduced motion.
+    - **No automatic requests:** nothing on load, open or navigation; only a submitted question.
+    - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (171 checks with
+      the rest of the suite).
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
@@ -517,8 +549,9 @@ Read this first when resuming after a compaction or in a new session.
   Tests: `npm run test:ask-faizan` (rename `web/.env.local` first; the suite refuses to run while it
   sets AI variables), plus `contact`, `homepage` and `pages` on the key-less dev server.
   `faizan-portfolio-photos.zip` in the repo root is untracked on purpose: never stage it.
-- **Selected work "Now live" wording (2026-11-29):** local, not committed. `test:ask-faizan`
-  121/121, `work-skills` 72 and `homepage` 52, lint, typecheck, format, build.
+- **Selected work "Now live" wording (2026-11-29):** released as `211b584` and live.
+- **Floating widget (2026-11-29):** change 34, local only, awaiting the user's visual review and
+  approval for commit and deployment.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
@@ -564,6 +597,14 @@ Read this first when resuming after a compaction or in a new session.
 - Do not set `output: "export"`. Server routes are needed later.
 - `LayoutProps` / `PageProps` are generated global types. `npm run typecheck` runs
   `next typegen` first.
+- **Dev-only reload loop (seen 2026-11-29).** One `next dev` process got into a state where every
+  page load was followed by `reloadPage` ("HMR hash mismatch" in the HMR websocket): the server's
+  client HMR version kept rising (~2 per second, "Compiled in 1ms" after every `GET /`) with no
+  file changes, so open tabs reloaded every ~0.6 s and the hero photo replayed its fade-in. It is
+  in Next.js's Turbopack dev server, not the app: a fresh `next dev` (with or without the AI
+  variables, one or several tabs, across a restart) stayed stable for 3 minutes, and `next start`
+  and production never reload. If it happens again: stop the dev server, close extra localhost
+  tabs, start it again. Do not change app code for it.
 
 ## Commands (run in `web/`)
 

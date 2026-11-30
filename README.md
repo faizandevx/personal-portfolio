@@ -65,7 +65,7 @@ npm run test:regression -- hero contact   # selected suites
 npm run test:regression:list              # suites and expected check counts
 npm run test:regression:parallel          # same checks, up to 3 suites at once (faster)
 npm run test:contact-delivery             # contact form delivery with a mock provider (61 checks, own build)
-npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (121 checks, own builds, about 8 min)
+npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (171 checks, own builds, about 10 min)
 ```
 
 ## Tech stack
@@ -428,6 +428,31 @@ At run time the card switches to the scripted demo, and says why, in these cases
 - three requests in a row fail.
 
 The fallback is remembered for the browser session, so the page stops sending requests.
+
+### Floating widget
+
+In live builds every page also has a floating Ask Faizan AI launcher in the bottom-right corner. It
+opens a chat panel with the same chat as the homepage card. Builds without the AI variables have no
+widget.
+
+- **One conversation:** the homepage card and the widget share one conversation
+  (`context/AskFaizanContext.tsx`, provided by the root layout). A chat started on the card continues
+  in the widget on any page during client-side navigation, and the reverse. Clear chat clears both,
+  and only one question can be in flight. The conversation is kept in memory only, so a reload ends it.
+- **Components:** `components/ask-faizan/` holds `AskFaizanChat` (card and panel variants),
+  `ScriptedPreview` (the scripted demo, also used as the fallback in the panel) and `AskFaizanWidget`.
+  The questions and scripted answers are in `content/ask-faizan.ts`.
+- **Launcher:** a 56px glass circle (52px on phones) with an orange chat icon, fixed above the safe
+  area. It has a hover tooltip, a focus outline and the accessible name "Open Ask Faizan AI". It
+  stays closed on load, and opening it sends no request.
+- **Panel:** a non-modal dialog, so the page stays usable.
+  - On desktop and tablet it is up to 390 × 640px above the launcher, kept below the floating header.
+  - On phones it is full width with 10px margins, and its height follows the visible viewport so the
+    question box stays above the keyboard.
+  - Enter or Space opens it. Escape or the close button closes it and returns focus to the launcher.
+  - Motion is turned off for visitors who prefer reduced motion.
+- **Limitation:** the on-screen keyboard is handled with `visualViewport`, which the automated tests
+  cannot open, so check it on a real phone.
 
 ### Setup (once, by the site owner)
 
