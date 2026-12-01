@@ -92,6 +92,14 @@ async function launch(options = {}) {
               rel: "noopener noreferrer",
               "aria-label": "Let's Chat on WhatsApp, +92 347 3057550 (opens in a new tab)",
             });
+            // Approved 2026-12-01 (CLAUDE.md, change 35): the featured card opens the case
+            // study and the Ask Faizan AI card goes to the homepage chat.
+            document
+              .querySelector('#home-work .bento-card.wide[href="project-detail.html"]')
+              ?.setAttribute("href", "/projects/personal-portfolio");
+            document
+              .querySelector('#home-work .bento-card[href="about.html"]')
+              ?.setAttribute("href", "/#home-contact");
             const wording = {
               "#home-work .section-intro": "A look at my project work and professional experience.",
               "#home-work .bento-card.wide p":

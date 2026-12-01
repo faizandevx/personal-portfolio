@@ -31,6 +31,9 @@ const ROUTES = [
   "/faq",
   "/#home-skills",
   "/about#education",
+  // The Selected work cards (change 35).
+  "/projects/personal-portfolio",
+  "/#home-contact",
   "#home-about",
   "#cv-preview",
   // The CV PDF, linked from the CV modal (change 24).
@@ -40,7 +43,7 @@ const V21_ROUTE = {
   "index.html": "/",
   "about.html": "/about",
   "projects.html": "/projects",
-  "project-detail.html": "/projects",
+  "project-detail.html": "/projects/personal-portfolio",
   "experience.html": "/experience",
   "contact.html": "/contact",
   "faq.html": "/faq",

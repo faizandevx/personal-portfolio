@@ -177,7 +177,7 @@ intentional differences.
 
 18. Wording. Home Selected work intro: "A look at my project work and professional experience."
     Full-stack Applications card: "Explore my project work, including how it was designed, built and
-    tested." (still links to `/projects`). About journey intro: "A brief overview here; the Experience
+    tested." (links to the case study since change 35). About journey intro: "A brief overview here; the Experience
     page has the full timeline."
 19. Projects (`content/projects.ts`). Only Personal Portfolio is shown, as one full-width wide card
     (`.bento-grid-single`). The case study has Overview, Architecture, Results and a link to the public
@@ -460,6 +460,18 @@ intentional differences.
     - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (171 checks with
       the rest of the suite). The on-screen keyboard behaviour on a real phone is not covered by
       the automated tests; the real iPhone check is still **pending** (see the status below).
+
+**SEO audit follow-up** (approved 2026-12-01)
+
+35. Home Selected work links (`home/SelectedWorkSection.tsx`). Markup and styling unchanged; only
+    two `href`s change.
+    - The "Featured case study" card links to `/projects/personal-portfolio`, as V21's linked to
+      `project-detail.html`. This replaces "still links to `/projects`" in change 18. The case
+      study had only one internal link (from `/projects`). "All projects ↗" stays on `/projects`.
+    - The Ask Faizan AI card links to `/#home-contact` (the homepage chat), not `/about`, which has
+      no assistant. Same in scripted and live builds.
+    - `harness.cjs` applies both links to V21; `homepage` and `work-skills` check them (counts
+      unchanged).
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with

@@ -7,6 +7,8 @@ import { isAskFaizanConfigured } from "@/lib/ask-faizan/config";
 // replaces the intro and featured-card text that described the design preview.
 // The Ask Faizan AI card follows the build's AI mode (CLAUDE.md, change 33): "Now live"
 // when the assistant is configured, the approved "Planned" text otherwise.
+// Approved 2026-12-01 (CLAUDE.md, change 35): the featured card links to the case study,
+// as V21's did (project-detail.html), and the Ask Faizan AI card to the homepage chat.
 export default function SelectedWorkSection() {
   const liveAi = isAskFaizanConfigured();
   return (
@@ -23,7 +25,7 @@ export default function SelectedWorkSection() {
           </Link>
         </div>
         <div className="bento-grid">
-          <Link href="/projects" className="bento-card wide">
+          <Link href="/projects/personal-portfolio" className="bento-card wide">
             <div className="card-icon">⌘</div>
             <div className="eyebrow">Featured case study</div>
             <h3>Full-stack applications</h3>
@@ -39,7 +41,7 @@ export default function SelectedWorkSection() {
             <p>Technology coordination, integrations and complex project delivery.</p>
             <span className="card-arrow">↗</span>
           </Link>
-          <Link href="/about" className="bento-card">
+          <Link href="/#home-contact" className="bento-card">
             <div className="card-icon">✳</div>
             <h3>Ask Faizan AI</h3>
             <p>

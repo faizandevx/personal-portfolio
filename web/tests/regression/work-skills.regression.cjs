@@ -22,7 +22,7 @@ const check = (n, ok, d = "") => {
 };
 const HREFS = {
   "projects.html": "/projects",
-  "project-detail.html": "/projects",
+  "project-detail.html": "/projects/personal-portfolio",
   "experience.html": "/experience",
   "about.html": "/about",
 };
@@ -277,13 +277,13 @@ const NO_HEADERS = ".hero-header,.floating-header{visibility:hidden!important}";
       info.order.join(", "),
     );
     check(
-      "links use final routes (featured card -> /projects for now)",
+      "links use final routes (featured card -> case study, Ask Faizan AI -> homepage chat)",
       JSON.stringify(info.links) ===
         JSON.stringify([
           "All projects ↗ -> /projects",
-          "⌘Featured case studyFull -> /projects",
+          "⌘Featured case studyFull -> /projects/personal-portfolio",
           "◈Digital bankingTechnolo -> /experience",
-          "✳Ask Faizan AIPlanned: a -> /about",
+          "✳Ask Faizan AIPlanned: a -> /#home-contact",
           "More about my skills ↗ -> /about",
         ]),
       info.links.join(" | "),

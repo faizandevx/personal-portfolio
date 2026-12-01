@@ -223,6 +223,9 @@ Phase 1 is complete and approved.
   Structured data (`src/lib/structured-data.ts`): Person and WebSite on every page, plus the
   page's own type (WebPage, ProfilePage, CollectionPage, ContactPage or FAQPage) and breadcrumbs.
   The Schema.org validator reports no errors or warnings on any of the 7 pages.
+- **SEO audit follow-up (2026-12-01):** the home "Featured case study" card links to
+  `/projects/personal-portfolio` (it had only one internal link), and the Ask Faizan AI card to the
+  homepage chat (`/#home-contact`) instead of `/about` (CLAUDE.md, change 35).
 
 ## Performance (lab measurements, 2026-11-25)
 
