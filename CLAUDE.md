@@ -596,6 +596,13 @@ Read this first when resuming after a compaction or in a new session.
   headers, cross-origin API protection and a bundle secret scan also passed. **Pending:** the
   real iPhone keyboard test (question box above the on-screen keyboard). Do not report it as passed
   until the user confirms it on the device.
+- **SEO Phase 3 (2026-12-01):** changes 36 and 37, released as the signed `39389ee` and live (all 7
+  routes, metadata, content and the key file verified on production). With the user's approval,
+  IndexNow was submitted once on 2026-12-01 for `/projects/personal-portfolio`, `/experience` and
+  `/projects`: **202 Accepted** (key still being validated). Do not resubmit these URLs unless their
+  content changes. **Pending:** check Bing Webmaster Tools → IndexNow, and request Google indexing
+  for the same 3 URLs in Search Console when the quota allows. Do not report them as indexed without
+  Search Console or Bing data.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
