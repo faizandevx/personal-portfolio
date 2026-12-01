@@ -24,10 +24,11 @@ const APPLY = {
   projects: () => {
     for (const s of [".inside-hero .container > .eyebrow", ".section-heading .eyebrow"])
       document.querySelector(s).classList.add("page-section-label");
+    // 2026-12-01 (change 36): verified sentences added after the approved ones.
     document.querySelector(".inside-hero p").textContent =
-      "A selection of my publicly shareable work.";
+      "A selection of my publicly shareable work. Each case study explains what was built, how it was designed and how it was tested.";
     document.querySelector(".section-intro").textContent =
-      "A closer look at how this portfolio was designed, built and tested.";
+      "A closer look at how this portfolio was designed, built and tested. Some of my other work uses private repositories or involves confidential implementation details, so it isn't published here; the Experience page summarises those roles.";
     document.querySelector(".disclaimer").remove();
     const cards = document.querySelectorAll(".bento-card");
     cards[2].remove();
@@ -50,9 +51,9 @@ const APPLY = {
     main.querySelector(".eyebrow").textContent = "Project details";
     main.querySelector(".eyebrow").classList.add("page-section-label");
     const text = [
-      "A personal portfolio migrated from an approved static design to Next.js, one phase at a time, while preserving the original look.",
-      "Next.js App Router, React and strict TypeScript, using the original stylesheet alongside Tailwind CSS.",
-      "Pages are compared with the approved design in both themes across eight screen widths, and tested for keyboard use and WCAG 2.1 AA issues with automated checks.",
+      "A personal portfolio migrated from an approved static design to Next.js, one phase at a time, while preserving the original look. The site has seven pages, dark and light themes, a downloadable CV, a contact form and Ask Faizan AI, an assistant that answers questions about my public portfolio.",
+      "Next.js App Router, React and strict TypeScript, using the original stylesheet alongside Tailwind CSS. Pages are prerendered and deployed on Vercel; server routes handle the contact form and the AI assistant, which uses Groq with rate limiting.",
+      "Pages are compared with the approved design in both themes across eight screen widths, and tested for keyboard use and WCAG 2.1 AA issues with automated checks. More than 1,200 automated regression checks cover layout, styles, links, focus handling and interactions.",
     ];
     main.querySelectorAll(".info-card p").forEach((p, i) => (p.textContent = text[i]));
     main.querySelector(".mini-preview").remove();
@@ -71,7 +72,15 @@ const APPLY = {
     for (const s of [".inside-hero .container > .eyebrow", ".page-content .container > .eyebrow"])
       document.querySelector(s).classList.add("page-section-label");
     document.querySelector(".inside-hero p").textContent =
-      "A timeline of my professional roles and the scope of my work.";
+      "A timeline of my professional roles and the scope of my work. My career began in software development at AlphaSoft360 and moved into IT project management for digital banking at Aman Bank.";
+    // 2026-12-01 (change 36): each role's CV detail follows V21's summary in the same paragraph.
+    const details = [
+      "I took vendor-delivered digital banking projects to production: holding vendors to agreed scope, timelines and testing standards, coordinating REST and SOAP API integration testing, preparing test procedures and pre-go-live checklists, validating releases in UAT and tracking risks and issues to closure.",
+      "I developed full-stack web modules and eCommerce features with PHP, Laravel, Symfony, Next.js and Tailwind CSS, built REST APIs connecting interfaces to business logic and MySQL databases, and turned Figma designs into responsive interfaces through code reviews and sprints.",
+    ];
+    document
+      .querySelectorAll(".timeline-item p")
+      .forEach((p, i) => (p.textContent = `${p.textContent} ${details[i]}`));
     const h3s = document.querySelectorAll(".timeline-item h3");
     h3s[1].textContent = h3s[1].textContent.replace("AlphaSoft K60", "AlphaSoft360");
     // Approved 2026-11-25: the employer names link to their websites, as on Home and About.

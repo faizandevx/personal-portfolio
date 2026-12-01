@@ -18,7 +18,8 @@
     "test:contact-delivery": "node tests/contact-delivery/run.cjs",
     "test:ask-faizan": "node tests/ask-faizan/run.cjs",
     "test:regression:list": "node tests/regression/run.cjs --list",
-    "test:regression:parallel": "node tests/regression/run.cjs --jobs 3"
+    "test:regression:parallel": "node tests/regression/run.cjs --jobs 3",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

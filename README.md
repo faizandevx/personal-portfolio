@@ -226,6 +226,10 @@ Phase 1 is complete and approved.
 - **SEO audit follow-up (2026-12-01):** the home "Featured case study" card links to
   `/projects/personal-portfolio` (it had only one internal link), and the Ask Faizan AI card to the
   homepage chat (`/#home-contact`) instead of `/about` (CLAUDE.md, change 35).
+- **SEO Phase 3 (2026-12-01):** verified sentences were added to `/projects`, `/experience` and the case
+  study inside their existing elements, with no UI change (change 36), and IndexNow was prepared for
+  manual use (change 37, see "Search engines"). Titles, descriptions, canonicals, robots and JSON-LD
+  of all 7 routes were rechecked on a production build: no issues.
 
 ## Performance (lab measurements, 2026-11-25)
 
@@ -247,6 +251,19 @@ Report data yet, so INP and real-user Core Web Vitals are unknown.
   HTML tag in `src/app/layout.tsx` (`verification.google`). Keep the tag, or the property loses
   verification. Sitemap: `https://faizanalidevx.vercel.app/sitemap.xml`.
 - **Bing Webmaster Tools:** imported from Search Console (site and sitemap).
+- **IndexNow (manual only, CLAUDE.md change 37):** the key file is
+  `web/public/766012a696b5a57f5c954b2a364c1705.txt`. Run in `web/`, after the key file is deployed:
+
+  ```bash
+  npm run indexnow -- projects/personal-portfolio experience   # dry run: checks, sends nothing
+  npm run indexnow -- --all                                    # dry run for every sitemap URL
+  npm run indexnow -- --submit projects/personal-portfolio     # sends to api.indexnow.org
+  ```
+
+  It sends only URLs from the live sitemap, and only after it has checked the live key file. It never
+  runs on Vercel or CI, and nothing calls it automatically. Submit only pages that really changed.
+  In Git Bash, leave out the leading slash (or set `MSYS_NO_PATHCONV=1`).
+
 - **Weekly check:** indexed pages (7 expected), impressions, clicks, CTR, average position; queries
   for the name, "software developer", "full stack", "Next.js" and "IT project manager"; Core Web
   Vitals once Google has enough real-user data.

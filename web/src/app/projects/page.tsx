@@ -31,7 +31,10 @@ export default function ProjectsPage() {
             <h1>
               Selected <span className="accent">work.</span>
             </h1>
-            <p>A selection of my publicly shareable work.</p>
+            <p>
+              A selection of my publicly shareable work. Each case study explains what was built,
+              how it was designed and how it was tested.
+            </p>
           </div>
         </InsideHero>
         <section className="section page-content">
@@ -41,7 +44,10 @@ export default function ProjectsPage() {
                 <div className="eyebrow page-section-label">Case studies</div>
                 <h2>Explore the process.</h2>
                 <p className="section-intro">
-                  A closer look at how this portfolio was designed, built and tested.
+                  A closer look at how this portfolio was designed, built and tested. Some of my
+                  other work uses private repositories or involves confidential implementation
+                  details, so it isn&apos;t published here; the Experience page summarises those
+                  roles.
                 </p>
               </div>
             </div>

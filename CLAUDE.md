@@ -471,7 +471,31 @@ intentional differences.
     - The Ask Faizan AI card links to `/#home-contact` (the homepage chat), not `/about`, which has
       no assistant. Same in scripted and live builds.
     - `harness.cjs` applies both links to V21; `homepage` and `work-skills` check them (counts
-      unchanged).
+      unchanged). Released as `58245d7` (2026-12-01).
+
+**SEO Phase 3** (requested 2026-12-01; no UI change: no new elements, styles or links)
+
+36. Thin content. Verified sentences are added **after** the approved text, inside the existing
+    elements only:
+    - `/projects`: the hero paragraph and the section intro (case-study scope; other work is private
+      or confidential, as FAQ #3 says).
+    - `/experience`: the hero paragraph (career path, as on About) and each timeline paragraph
+      (`timelineDetail` in `content/experience.ts`, from the public CV with the exclusions listed in
+      `lib/ask-faizan/knowledge.ts`).
+    - Case study: `overview`, `architecture` and `results` in `content/projects.ts` (also used by Ask
+      Faizan AI's knowledge base). "More than 1,200 automated regression checks" matches `run.cjs`
+      (1,262). No Lighthouse scores (lab data from 2026-11-25), no compliance claims, no claim that
+      contact delivery works.
+    - Meta descriptions, titles and JSON-LD are unchanged. `pages.regression.cjs` applies the same text
+      to V21 (count unchanged).
+    - Visible contextual links to the case study (from Experience or About) were **not** added: they
+      would change the UI. They need the user's approval first.
+37. IndexNow, manual only. The key file is `web/public/766012a696b5a57f5c954b2a364c1705.txt` (the key
+    is public by design; the file contains only the key, no newline). `npm run indexnow -- <paths>` is
+    a dry run; `--submit` sends to `https://api.indexnow.org/indexnow`. Before sending, it checks that
+    the key file is live and that every URL is in the live sitemap. It refuses to run on Vercel or CI,
+    and refuses `--submit` for http or localhost. Nothing calls it from the build, a deployment or the
+    app. Never submit without the user's approval.
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
@@ -529,8 +553,8 @@ Read this first when resuming after a compaction or in a new session.
   Vercel login and send `X-Robots-Tag: noindex`. `faizan-ali-portfolio.vercel.app` is someone
   else's site. Google Search Console uses a URL-prefix property verified by an HTML tag
   (`verification.google` in `app/layout.tsx`; the token is public by design). Do not remove it.
-  Bing Webmaster Tools is set up by importing from Search Console. IndexNow is not used: the site
-  rarely changes. Never report indexing, impressions or rankings without Search Console or Bing data.
+  Bing Webmaster Tools is set up by importing from Search Console. IndexNow is prepared but manual
+  only (change 37). Never report indexing, impressions or rankings without Search Console or Bing data.
 - **SEO Phase 5, final verification (2026-11-25).** Full regression: 1,270/1,271 on the first run.
   The one failure was real: the Phase 2 page JSON-LD sat between `<main>` and the floating header.
   It now renders just before `<main>`, and the rerun of `about`, `homepage` and `pages` passed
@@ -630,4 +654,5 @@ Read this first when resuming after a compaction or in a new session.
 
 `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format:check` ·
 `npm run test:e2e` · `npm run test:visual` · `npm run test:regression` · `npm run reference` ·
-`npm run test:contact-delivery` · `npm run test:ask-faizan`
+`npm run test:contact-delivery` · `npm run test:ask-faizan` · `npm run indexnow` (manual, dry run
+unless `--submit`)

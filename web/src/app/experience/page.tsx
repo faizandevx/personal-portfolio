@@ -34,7 +34,11 @@ export default function ExperiencePage() {
             <h1>
               The work behind <span className="accent">the experience.</span>
             </h1>
-            <p>A timeline of my professional roles and the scope of my work.</p>
+            <p>
+              A timeline of my professional roles and the scope of my work. My career began in
+              software development at AlphaSoft360 and moved into IT project management for digital
+              banking at Aman Bank.
+            </p>
           </div>
         </InsideHero>
         <section className="section page-content">
@@ -50,7 +54,8 @@ export default function ExperiencePage() {
                     {`${job.role} · `}
                     <EmployerLink employer={job.employerLink}>{job.employer}</EmployerLink>
                   </h3>
-                  <p>{job.timelineSummary}</p>
+                  {/* V21's summary, then the CV detail, in V21's one paragraph (change 36). */}
+                  <p>{`${job.timelineSummary} ${job.timelineDetail}`}</p>
                 </article>
               ))}
             </div>

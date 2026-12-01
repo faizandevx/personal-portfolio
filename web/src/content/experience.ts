@@ -15,6 +15,7 @@ export type Job = {
   employerLink: Employer; // the employer's website (EmployerLink)
   timelineDates: string;
   timelineSummary: string;
+  timelineDetail: string; // from the public CV, with the exclusions in lib/ask-faizan/knowledge.ts
 };
 
 export const jobs: Job[] = [
@@ -32,6 +33,8 @@ export const jobs: Job[] = [
     timelineDates: "Jan 2026 – Oct 2026",
     timelineSummary:
       "Digital banking project coordination, vendor delivery, API integration discussions, testing and production readiness.",
+    timelineDetail:
+      "I took vendor-delivered digital banking projects to production: holding vendors to agreed scope, timelines and testing standards, coordinating REST and SOAP API integration testing, preparing test procedures and pre-go-live checklists, validating releases in UAT and tracking risks and issues to closure.",
   },
   {
     index: "01 / ENGINEERING",
@@ -47,5 +50,7 @@ export const jobs: Job[] = [
     timelineDates: "Mar 2025 – Dec 2025",
     timelineSummary:
       "Application development work across software features, backend and frontend development practices.",
+    timelineDetail:
+      "I developed full-stack web modules and eCommerce features with PHP, Laravel, Symfony, Next.js and Tailwind CSS, built REST APIs connecting interfaces to business logic and MySQL databases, and turned Figma designs into responsive interfaces through code reviews and sprints.",
   },
 ];
