@@ -103,6 +103,11 @@ const APPLY = {
       '<a class="btn btn-primary" href="/cv/Faizan-Ali-CV.pdf" target="_blank" rel="noopener noreferrer">View CV <span aria-hidden="true">↗</span><span class="sr-only"> (PDF, opens in a new tab)</span></a>',
     );
     row.append(cv);
+    // 2026-12-03 (change 38): a third button links to the case study.
+    row.insertAdjacentHTML(
+      "beforeend",
+      '<a class="btn btn-secondary" href="/projects/personal-portfolio">View case study <span aria-hidden="true">↗</span></a>',
+    );
   },
   contact: () => {
     for (const s of [".inside-hero .container > .eyebrow", ".contact-form-card .eyebrow"])
@@ -663,11 +668,14 @@ const BEHAVIOUR = {
     const view = await q.evaluate(() => {
       const a = document.querySelector(".experience-cv-actions a.btn-primary");
       const d = document.querySelector(".experience-cv-actions a.cv-trigger");
-      const [ra, rd] = [a.getBoundingClientRect(), d.getBoundingClientRect()];
+      const c = document.querySelector(".experience-cv-actions a.cv-trigger + a");
+      const [ra, rd, rc] = [a, d, c].map((e) => e.getBoundingClientRect());
       return {
         attrs: `${a.getAttribute("href")} ${a.target} ${a.rel} ${a.hasAttribute("download")}`,
         name: a.textContent,
         sideBySide: Math.round(ra.top) === Math.round(rd.top) && ra.right < rd.left,
+        study: `${c.className} ${c.getAttribute("href")} ${c.target || "-"} ${c.textContent}`,
+        studyInRow: Math.round(rc.top) === Math.round(rd.top) && rd.right < rc.left,
       };
     });
     const [tab] = await Promise.all([
@@ -685,16 +693,22 @@ const BEHAVIOUR = {
     const refocused = await q.evaluate(() =>
       document.activeElement.matches(".page-content a.cv-trigger"),
     );
+    await q.click(".experience-cv-actions a.cv-trigger + a");
+    await q.waitForURL("**/projects/personal-portfolio");
+    const studyH1 = await q.locator("h1:visible").innerText();
     check(
-      "'View CV' opens the PDF in a new tab, beside 'Download CV', which opens the CV modal; Escape closes it and returns focus",
+      "'View CV' opens the PDF in a new tab, beside 'Download CV', which opens the CV modal; Escape closes it and returns focus; 'View case study' follows in the same row and opens the case study",
       view.attrs === "/cv/Faizan-Ali-CV.pdf _blank noopener noreferrer false" &&
         view.name === "View CV ↗ (PDF, opens in a new tab)" &&
         view.sideBySide &&
+        view.study === "btn btn-secondary /projects/personal-portfolio - View case study ↗" &&
+        view.studyInRow &&
+        studyH1.length > 0 &&
         tabUrl === "/cv/Faizan-Ali-CV.pdf" &&
         opened === 1 &&
         refocused &&
         (await q.locator("#cvModal.open").count()) === 0,
-      JSON.stringify({ ...view, tabUrl }),
+      JSON.stringify({ ...view, tabUrl, studyH1 }),
     );
     await q.context().close();
   },

@@ -230,6 +230,8 @@ Phase 1 is complete and approved.
   study inside their existing elements, with no UI change (change 36), and IndexNow was prepared for
   manual use (change 37, see "Search engines"). Titles, descriptions, canonicals, robots and JSON-LD
   of all 7 routes were rechecked on a production build: no issues.
+- **Experience case-study link (2026-12-03):** a "View case study ↗" button after "Download CV" on
+  `/experience`, using the existing button styles (change 38).
 
 ## Performance (lab measurements, 2026-11-25)
 

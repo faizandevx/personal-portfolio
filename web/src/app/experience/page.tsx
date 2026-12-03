@@ -1,3 +1,4 @@
+import Link from "next/link";
 import InsideHero from "@/components/hero/InsideHero";
 import CvTrigger from "@/components/layout/CvTrigger";
 import EmployerLink from "@/components/ui/EmployerLink";
@@ -14,7 +15,8 @@ export const metadata = pageMetadata(title, description, "/experience");
 
 // Experience page (design-reference/experience.html). "AlphaSoft360" replaces V21's
 // "AlphaSoft K60". Approved 2026-11-25: the employer names link to their websites,
-// and "View CV" opens the PDF in a new tab next to V21's "Download CV".
+// and "View CV" opens the PDF in a new tab next to V21's "Download CV". Approved
+// 2026-12-03 (change 38): a third button links to the case study.
 export default function ExperiencePage() {
   return (
     <>
@@ -72,6 +74,9 @@ export default function ExperiencePage() {
                 </a>
               )}
               <CvTrigger className="btn btn-secondary cv-trigger">↓ Download CV</CvTrigger>
+              <Link className="btn btn-secondary" href="/projects/personal-portfolio">
+                View case study <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>

@@ -488,14 +488,19 @@ intentional differences.
       contact delivery works.
     - Meta descriptions, titles and JSON-LD are unchanged. `pages.regression.cjs` applies the same text
       to V21 (count unchanged).
-    - Visible contextual links to the case study (from Experience or About) were **not** added: they
-      would change the UI. They need the user's approval first.
+    - Visible contextual links to the case study were **not** added here: they would change the UI.
+      Experience got one later with approval (change 38); About still has none.
 37. IndexNow, manual only. The key file is `web/public/766012a696b5a57f5c954b2a364c1705.txt` (the key
     is public by design; the file contains only the key, no newline). `npm run indexnow -- <paths>` is
     a dry run; `--submit` sends to `https://api.indexnow.org/indexnow`. Before sending, it checks that
     the key file is live and that every URL is in the live sitemap. It refuses to run on Vercel or CI,
     and refuses `--submit` for http or localhost. Nothing calls it from the build, a deployment or the
     app. Never submit without the user's approval.
+38. Experience case-study link (approved 2026-12-03). The `.experience-cv-actions` row gets a third
+    button after "Download CV": "View case study ↗" (`btn btn-secondary`, Next.js `Link` to
+    `/projects/personal-portfolio`, same tab). Existing button styles only, no new CSS; the row
+    already wraps on narrow screens. `pages.regression.cjs` applies the same button to V21 and checks
+    its link, its place in the row and the navigation (count unchanged).
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
