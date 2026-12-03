@@ -232,6 +232,8 @@ Phase 1 is complete and approved.
   of all 7 routes were rechecked on a production build: no issues.
 - **Experience case-study link (2026-12-03):** a "View case study ↗" button after "Download CV" on
   `/experience`, using the existing button styles (change 38).
+- **About case-study link (2026-12-04):** the About CTA's primary button reads "View case study ↗"
+  and opens the case study instead of `/projects` (change 39). No new element.
 
 ## Performance (lab measurements, 2026-11-25)
 

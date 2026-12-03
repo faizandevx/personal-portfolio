@@ -489,7 +489,7 @@ intentional differences.
     - Meta descriptions, titles and JSON-LD are unchanged. `pages.regression.cjs` applies the same text
       to V21 (count unchanged).
     - Visible contextual links to the case study were **not** added here: they would change the UI.
-      Experience got one later with approval (change 38); About still has none.
+      Experience and About got one later with approval (changes 38 and 39).
 37. IndexNow, manual only. The key file is `web/public/766012a696b5a57f5c954b2a364c1705.txt` (the key
     is public by design; the file contains only the key, no newline). `npm run indexnow -- <paths>` is
     a dry run; `--submit` sends to `https://api.indexnow.org/indexnow`. Before sending, it checks that
@@ -501,6 +501,12 @@ intentional differences.
     `/projects/personal-portfolio`, same tab). Existing button styles only, no new CSS; the row
     already wraps on narrow screens. `pages.regression.cjs` applies the same button to V21 and checks
     its link, its place in the row and the navigation (count unchanged).
+39. About CTA case-study link (approved 2026-12-04). No new element: the "What's next?" box's primary
+    button, V21's "Explore projects ↗" (`projects.html`), becomes "View case study ↗" linking to
+    `/projects/personal-portfolio` (`about/AboutCtaSection.tsx`). A third button was tried and
+    rejected by the user (too crowded). The short label keeps V21's button rows at all 8 widths
+    ("Explore the case study" wrapped at 1024 and 390px). The hero's "Explore my work ↗" still links
+    `/projects`. The `about-page` suite applies the change to V21 (count unchanged).
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with

@@ -80,6 +80,10 @@ async function open(b, url, o = {}) {
         document
           .querySelectorAll(`main a[href="${from}"]`)
           .forEach((a) => a.setAttribute("href", to));
+      // 2026-12-04 (change 39): the CTA's primary button opens the case study.
+      const cta = document.querySelector(".about-v18-cta .btn-primary");
+      cta.setAttribute("href", "/projects/personal-portfolio");
+      cta.textContent = "View case study ↗";
     });
   await p.waitForTimeout(300);
   return p;
@@ -1003,9 +1007,12 @@ const ok = (d) => !d.sizeMismatch && d.diff / d.total <= 0.01;
       JSON.stringify(t.degree),
     );
     check(
-      "CTA links use the final routes: Explore projects -> /projects, Get in touch -> /contact",
+      "CTA links use the final routes: View case study -> /projects/personal-portfolio (change 39), Get in touch -> /contact",
       JSON.stringify(t.cta) ===
-        JSON.stringify(["Explore projects ↗ -> /projects", "Get in touch ↗ -> /contact"]),
+        JSON.stringify([
+          "View case study ↗ -> /projects/personal-portfolio",
+          "Get in touch ↗ -> /contact",
+        ]),
       t.cta.join(" | "),
     );
     await ref.context().close();
@@ -1417,6 +1424,8 @@ const ok = (d) => !d.sizeMismatch && d.diff / d.total <= 0.01;
       "/faq 200",
       "#cv-preview cv-trigger:true",
       "#my-story 200 #my-story:true",
+      // The CTA's case-study button (change 39).
+      "/projects/personal-portfolio 200",
       // The CV PDF in the CV modal (change 24).
       "/cv/Faizan-Ali-CV.pdf 200",
       "/#home-skills 200 #home-skills:true",
