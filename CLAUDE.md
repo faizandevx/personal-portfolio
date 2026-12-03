@@ -608,6 +608,10 @@ Read this first when resuming after a compaction or in a new session.
   content changes. **Pending:** check Bing Webmaster Tools → IndexNow, and request Google indexing
   for the same 3 URLs in Search Console when the quota allows. Do not report them as indexed without
   Search Console or Bing data.
+- **Experience case-study link (2026-12-03):** change 38, released as `2ec0c47` and live (button and
+  link verified in the production HTML). With the user's approval, `/experience` was resubmitted to
+  IndexNow on 2026-12-03 because its content changed: **200 OK** (key validated). Do not resubmit it
+  again unless its content changes.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
