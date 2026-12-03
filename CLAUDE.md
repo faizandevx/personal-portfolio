@@ -618,6 +618,10 @@ Read this first when resuming after a compaction or in a new session.
   link verified in the production HTML). With the user's approval, `/experience` was resubmitted to
   IndexNow on 2026-12-03 because its content changed: **200 OK** (key validated). Do not resubmit it
   again unless its content changes.
+- **About case-study link (2026-12-04):** change 39, released as `5052830` and live (button and link
+  verified in the production HTML; `about-page` 284/284 before release). With the user's approval,
+  `/about` was submitted to IndexNow on 2026-12-04: **200 OK**. Do not resubmit it unless its content
+  changes.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
