@@ -611,9 +611,8 @@ Read this first when resuming after a compaction or in a new session.
   routes, metadata, content and the key file verified on production). With the user's approval,
   IndexNow was submitted once on 2026-12-01 for `/projects/personal-portfolio`, `/experience` and
   `/projects`: **202 Accepted** (key still being validated). Do not resubmit these URLs unless their
-  content changes. **Pending:** check Bing Webmaster Tools → IndexNow, and request Google indexing
-  for the same 3 URLs in Search Console when the quota allows. Do not report them as indexed without
-  Search Console or Bing data.
+  content changes. **Pending:** check Bing Webmaster Tools → IndexNow. Google indexing was requested
+  on 2026-12-04 (see below). Do not report them as indexed without Search Console or Bing data.
 - **Experience case-study link (2026-12-03):** change 38, released as `2ec0c47` and live (button and
   link verified in the production HTML). With the user's approval, `/experience` was resubmitted to
   IndexNow on 2026-12-03 because its content changed: **200 OK** (key validated). Do not resubmit it
@@ -622,6 +621,11 @@ Read this first when resuming after a compaction or in a new session.
   verified in the production HTML; `about-page` 284/284 before release). With the user's approval,
   `/about` was submitted to IndexNow on 2026-12-04: **200 OK**. Do not resubmit it unless its content
   changes.
+- **Google indexing requested (2026-12-04):** the user reported requesting indexing in Search Console
+  (URL Inspection → "Request indexing") for `/projects/personal-portfolio`, `/experience`,
+  `/projects` and `/about`. A request is not indexing: Google may take days to weeks. **Pending:**
+  check URL Inspection / Pages in Search Console and Bing Webmaster Tools → IndexNow, and report
+  indexing only from that data.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git
