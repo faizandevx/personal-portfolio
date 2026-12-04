@@ -596,6 +596,13 @@ Read this first when resuming after a compaction or in a new session.
   production Contact page and confirmed it arrived. A local "Send via email" form only means the local
   build has no `RESEND_API_KEY` (`web/.env.local` has none); production was in direct mode (live HTML,
   RSC `directDelivery:true`, and `/api/contact` answering 403 rather than 503 to an Origin-less POST).
+- **Contact success and error states (2026-12-05):** the new success wording and the red error state
+  (change 31) were released as `eb358e4`. Before it: regression 1,262/1,262, contact delivery 61/61,
+  Ask Faizan 171/171 (two stale `/about` expectations updated to change 35's `/#home-contact`), e2e
+  2/2, lint, typecheck, format, build. On production: the red error state (light, response mocked in
+  the browser, nothing sent) and one real message: `/api/contact` 200, the green success text, all
+  five fields cleared, no browser errors. Testing note: in Playwright, `await response.text()` on
+  the real `/api/contact` response hung twice with no timeout; read only `response.status()`.
 - **Ask Faizan AI v1 (2026-11-28):** change 33, released as `e56374d` + `84b4851`, pushed and live
   on production (Vercel Production has the four AI variables; verified 2026-11-28 with 3 real
   questions, Upstash counters, a bundle scan and smoke checks). Real-model localhost testing passed.
