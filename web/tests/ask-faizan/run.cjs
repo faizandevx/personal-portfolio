@@ -1207,8 +1207,10 @@ function bundleLeaks() {
     }
     workLive = await workCard(b);
     check(
-      "Selected work (live build): the Ask Faizan AI card says it is live, still links to /about",
-      workLive.every((w) => w.text === LIVE_WORK_TEXT && w.href === "/about" && w.overflow <= 0),
+      "Selected work (live build): the Ask Faizan AI card says it is live, links to /#home-contact (change 35)",
+      workLive.every(
+        (w) => w.text === LIVE_WORK_TEXT && w.href === "/#home-contact" && w.overflow <= 0,
+      ),
       JSON.stringify(workLive),
     );
     await b.close();
@@ -1284,7 +1286,7 @@ function bundleLeaks() {
     const workScripted = await workCard(b);
     check(
       "Selected work (no AI variables): the card keeps the approved 'Planned' text",
-      workScripted.every((w) => w.text === PLANNED_WORK_TEXT && w.href === "/about"),
+      workScripted.every((w) => w.text === PLANNED_WORK_TEXT && w.href === "/#home-contact"),
       JSON.stringify(workScripted),
     );
     check(

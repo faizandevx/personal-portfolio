@@ -315,11 +315,13 @@ intentional differences.
       - While sending: "Sending…", disabled, `aria-busy`, and one in-flight request at most.
       - Only after Resend returns an id, the status box turns into the success state
         (`.form-status-success`, approved 2026-11-27): a subtle green tint and check icon (#4ade80
-        dark, #15803d light), the bold title "Message sent successfully!" and "Thank you for reaching
-        out! I appreciate your interest and will get back to you as soon as possible." It never shows
-        the visitor's email address. The form then resets.
+        dark, #15803d light), the bold title "Your message has been sent successfully." and "Thank you
+        for reaching out!" (wording requested 2026-12-04). It never shows the visitor's email
+        address. The form then resets.
       - Errors keep the typed text and offer "open it in your email app" (the mailto message) and
-        "Copy email address".
+        "Copy email address". Since 2026-12-04 the error is red (`.form-status-error`, same box and
+        layout as success: alert icon and bold title in #f87171 dark / #b91c1c light, red tint),
+        with the error as its title.
       - Everything is announced through the existing polite `role="status"` region.
       - A honeypot field (`.contact-trap`: off-screen, `aria-hidden`, `tabIndex=-1`) exists only in
         this mode.
@@ -342,8 +344,8 @@ intentional differences.
     - Resend's shared `onboarding@resend.dev` sender delivers only to the Resend account's own
       address (403 otherwise; Resend docs, checked 2026-11-27). The account must use
       faizandevx@gmail.com; another recipient or sender needs a verified domain.
-    - Real delivery to Gmail is **not verified** until the user creates the Resend key and sends a
-      test message (README steps 5–6).
+    - Real delivery to Gmail was **verified by the user on 2026-12-04**: a message sent from the
+      production Contact page arrived (README steps 5–6).
 
 32. Contact "Email me" card (approved and released 2026-11-27). The card was already a correct
     `mailto:` link, but on a computer with no email app (for example Windows with `mailto:` assigned
@@ -590,8 +592,10 @@ Read this first when resuming after a compaction or in a new session.
   `dfa6a46` and deployed; live checks passed.
 - **Contact form direct delivery (2026-11-27):** change 31. The user set `RESEND_API_KEY` (Production,
   Sensitive) on Vercel; committed with the user's approval as "feat(contact): enable secure direct email
-  delivery via Resend", pushed and deployed. Next step: the user sends one real test message and
-  confirms it in Gmail. Do not claim delivery works until they do.
+  delivery via Resend", pushed and deployed. On 2026-12-04 the user sent a real message from the
+  production Contact page and confirmed it arrived. A local "Send via email" form only means the local
+  build has no `RESEND_API_KEY` (`web/.env.local` has none); production was in direct mode (live HTML,
+  RSC `directDelivery:true`, and `/api/contact` answering 403 rather than 503 to an Origin-less POST).
 - **Ask Faizan AI v1 (2026-11-28):** change 33, released as `e56374d` + `84b4851`, pushed and live
   on production (Vercel Production has the four AI variables; verified 2026-11-28 with 3 real
   questions, Upstash counters, a bundle scan and smoke checks). Real-model localhost testing passed.

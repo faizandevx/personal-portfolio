@@ -419,7 +419,7 @@ function run(cmd, args, env) {
         check(
           `${tag}: success only after the provider accepted it; polite status; form reset`,
           (await status()).replace(/\s+/g, " ").trim() ===
-            "Message sent successfully! Thank you for reaching out! I appreciate your interest and will get back to you as soon as possible." &&
+            "Your message has been sent successfully. Thank you for reaching out!" &&
             after.role === "status" &&
             after.live === "polite" &&
             after.busy === null &&
@@ -448,17 +448,28 @@ function run(cmd, args, env) {
         mock.requests = [];
         await p.click(".send-btn");
         await p.waitForTimeout(800);
-        const failed = await status();
+        const failed = (await status()).replace(/\s+/g, " ").trim();
+        const red = await p.evaluate(() => {
+          const box = document.querySelector(".form-status");
+          return {
+            error: box.classList.contains("form-status-error"),
+            icon: getComputedStyle(box.querySelector(".form-status-icon")).stroke,
+            title: getComputedStyle(box.querySelector("strong")).color,
+          };
+        });
         const shot = (state) =>
           p
             .locator(".contact-form-card")
             .screenshot({ path: `${SHOTS_DIR}/contact-delivery-${state}-${theme}-${width}.png` });
         await shot("error");
         check(
-          `${tag}: provider failure: error message, no 'sent', text kept`,
+          `${tag}: provider failure: red error message, no 'sent', text kept`,
           failed.startsWith(
             "Your message couldn't be sent right now. Your text is still in the form.",
           ) &&
+            red.error &&
+            red.icon === (theme === "dark" ? "rgb(248, 113, 113)" : "rgb(185, 28, 28)") &&
+            red.title === red.icon &&
             !/sent successfully|has been sent/.test(failed) &&
             !(await p.locator(".form-status-success").count()) &&
             (await p.inputValue("#contact-message")) === "Please keep this text.",
@@ -485,7 +496,7 @@ function run(cmd, args, env) {
           keys.length === 2 &&
             keys[0] &&
             keys[0] === keys[1] &&
-            (await status()).startsWith("Message sent successfully!"),
+            (await status()).startsWith("Your message has been sent successfully."),
           keys.join(" "),
         );
 

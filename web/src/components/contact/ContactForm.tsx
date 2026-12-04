@@ -244,7 +244,13 @@ export default function ContactForm({ directDelivery = false }: { directDelivery
       </div>
       <p
         aria-live="polite"
-        className={status.kind === "sent" ? "form-status form-status-success" : "form-status"}
+        className={
+          status.kind === "sent"
+            ? "form-status form-status-success"
+            : status.kind === "error"
+              ? "form-status form-status-error"
+              : "form-status"
+        }
         hidden={status.kind === "idle"}
         role="status"
       >
@@ -262,28 +268,34 @@ export default function ContactForm({ directDelivery = false }: { directDelivery
               <path d="m7 12.5 3.2 3.2L17 9" />
             </svg>
             <span className="form-status-text">
-              <strong>Message sent successfully!</strong>{" "}
-              <span>
-                Thank you for reaching out! I appreciate your interest and will get back to you as
-                soon as possible.
-              </span>
+              <strong>Your message has been sent successfully.</strong>{" "}
+              <span>Thank you for reaching out!</span>
             </span>
           </>
         )}
         {status.kind === "error" && (
           <>
-            {ERRORS[status.reason]} Your text is still in the form. You can try again,{" "}
-            <button
-              className="copy-email"
-              type="button"
-              onClick={() => {
-                if (formRef.current)
-                  window.location.href = buildMailto(new FormData(formRef.current));
-              }}
-            >
-              open it in your email app
-            </button>
-            , or email me at <a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a>. {copyButton}
+            <svg aria-hidden="true" className="form-status-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="11" />
+              <path d="M12 7v6M12 16.5v.5" />
+            </svg>
+            <span className="form-status-text">
+              <strong>{ERRORS[status.reason]}</strong>{" "}
+              <span>
+                Your text is still in the form. You can try again,{" "}
+                <button
+                  className="copy-email"
+                  type="button"
+                  onClick={() => {
+                    if (formRef.current)
+                      window.location.href = buildMailto(new FormData(formRef.current));
+                  }}
+                >
+                  open it in your email app
+                </button>
+                , or email me at <a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a>. {copyButton}
+              </span>
+            </span>
           </>
         )}
       </p>

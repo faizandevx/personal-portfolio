@@ -363,14 +363,34 @@ a.connect-feature:focus-visible .soon-tag {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  --success: #4ade80;
+  --status-tone: #4ade80;
   background: rgba(74, 222, 128, 0.08);
   border-color: rgba(74, 222, 128, 0.28);
 }
 html[data-theme="light"] .form-status-success {
-  --success: #15803d;
+  --status-tone: #15803d;
   background: rgba(21, 128, 61, 0.06);
   border-color: rgba(21, 128, 61, 0.24);
+}
+/*
+ * Contact form error (2026-12-04). Same box and layout as the success state, in red with
+ * an alert icon; the typed text stays in the form. Red meets 3:1 (icon) on both themes.
+ */
+.form-status-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  --status-tone: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+html[data-theme="light"] .form-status-error {
+  --status-tone: #b91c1c;
+  background: rgba(185, 28, 28, 0.05);
+  border-color: rgba(185, 28, 28, 0.24);
+}
+.form-status-error .form-status-text strong {
+  color: var(--status-tone);
 }
 .form-status-icon {
   width: 20px;
@@ -378,13 +398,13 @@ html[data-theme="light"] .form-status-success {
   flex: none;
   margin-top: 1px;
   fill: none;
-  stroke: var(--success);
+  stroke: var(--status-tone);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .form-status-icon circle {
-  fill: color-mix(in srgb, var(--success) 14%, transparent);
+  fill: color-mix(in srgb, var(--status-tone) 14%, transparent);
   stroke-width: 1.5;
 }
 .form-status-text strong {

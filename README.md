@@ -341,12 +341,13 @@ How it works: the browser validates the fields and posts JSON to `/api/contact`.
    form's mode is decided at build time.
 5. **Send one real test message:** on the live Contact page, fill in your own name, a second email
    address you can read (so you can test Reply-To), and a short message. Wait at least 3 seconds,
-   then click "Send message". You should see "Message sent successfully!" with a green check.
+   then click "Send message". You should see "Your message has been sent successfully." with a
+   green check.
 6. **Confirm delivery in Gmail:** in faizandevx@gmail.com, look for "Portfolio enquiry from <your
    name>" from "Portfolio Contact <onboarding@resend.dev>". Check **Spam** the first time and mark
    it "Not spam". Click **Reply** and check that it goes to the address you entered. Resend's
    **Emails** page also shows the message as Delivered.
-7. If it fails: the page shows an error and keeps the text. Resend's **Logs** show the API request.
+7. If it fails: the page shows a red error and keeps the text. Resend's **Logs** show the API request.
    In Vercel, open **Logs** and look for "Contact delivery failed: provider status …". A 401 means
    a wrong key. A 403 means the recipient is not the Resend account's address (see step 1) or the
    sender's domain is not verified. A 429 means Resend's rate limit or daily quota was reached.
