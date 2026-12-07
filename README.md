@@ -475,10 +475,13 @@ widget.
   - On phones it is full width with 10px margins, and its height follows the visible viewport so the
     question box stays above the keyboard.
   - Only the conversation shrinks when the panel is short; the heading, question box and send button
-    keep their size. While a keyboard is open, or on a screen 500px tall or less (a phone held
-    sideways), the suggestion chips and the footer row are hidden. On phones the question text is 16px, so iOS Safari does not zoom in on focus.
-  - The suggestion chips show when the conversation is empty. They hide after the first question
-    (typed or chosen) and come back after Clear chat. The homepage card always keeps them.
+    keep their size. While a keyboard is open the footer row is hidden and the suggestion chips form
+    one row that scrolls sideways. On a screen 500px tall or less (a phone held sideways) the chips
+    and the footer row are hidden. On phones the question text is 16px, so iOS Safari does not zoom
+    in on focus.
+  - The suggestion chips are hidden when the panel opens and appear once the question box gets focus
+    (on desktop the panel focuses it at once). They hide when the first question is sent, typed or
+    chosen, and come back after Clear chat. The homepage card always keeps them.
   - Enter or Space opens it. Escape or the close button closes it and returns focus to the launcher.
   - Motion is turned off for visitors who prefer reduced motion.
 - **Limitation:** the on-screen keyboard is handled with `visualViewport`, which the automated tests

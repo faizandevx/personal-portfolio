@@ -360,9 +360,19 @@
 .mini-ai-in-panel .mini-ai-footer {
   flex-shrink: 0;
 }
-/* The suggestion chips hide once the conversation has begun. */
+/* The suggestion chips show only while a first question is being started. */
 .mini-ai-in-panel .mini-ai-form:first-child {
   margin-top: 0;
+}
+.mini-ai-in-panel .mini-ai-suggest-label,
+.mini-ai-in-panel .mini-ai-chips {
+  animation: ask-chips-in 0.2s ease both;
+}
+@keyframes ask-chips-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 .mini-ai-in-panel .mini-ai-footer {
   padding: 12px 18px;
@@ -417,20 +427,33 @@
     font-size: 16px;
   }
 }
-/* While a keyboard is open (any width, for example a tablet) or on a short screen such as
-   a phone held sideways, the question box comes first: the suggestions and the footer row
-   give their space to the conversation, and come back when there is room again. */
+/* While a keyboard is open (any width, for example a tablet) the question box comes first:
+   the footer row gives its space to the conversation, and the chips become one row that
+   scrolls sideways, without their label. Both come back when the keyboard closes. */
 .ask-widget-panel[data-keyboard="true"] .mini-ai-conversation {
   min-height: 0;
 }
 .ask-widget-panel[data-keyboard="true"] .mini-ai-suggest-label,
-.ask-widget-panel[data-keyboard="true"] .mini-ai-chips,
 .ask-widget-panel[data-keyboard="true"] .mini-ai-footer {
   display: none;
 }
+.ask-widget-panel[data-keyboard="true"] .mini-ai-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 -18px;
+  padding: 0 18px 2px;
+  scrollbar-width: none;
+}
+.ask-widget-panel[data-keyboard="true"] .mini-ai-question {
+  flex: none;
+}
 .ask-widget-panel[data-keyboard="true"] .mini-ai-form {
+  margin-top: 10px;
+}
+.ask-widget-panel[data-keyboard="true"] .mini-ai-form:first-child {
   margin-top: 0;
 }
+/* A short screen such as a phone held sideways has no room for the chips at all. */
 @media (max-height: 500px) {
   .ask-widget-panel .mini-ai-conversation {
     min-height: 0;
@@ -455,7 +478,9 @@
   .ask-widget-launcher:focus-visible {
     transform: none;
   }
-  .ask-widget-panel {
+  .ask-widget-panel,
+  .mini-ai-in-panel .mini-ai-suggest-label,
+  .mini-ai-in-panel .mini-ai-chips {
     animation: none;
   }
 }

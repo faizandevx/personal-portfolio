@@ -36,10 +36,12 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
           title: "ask-faizan-panel-title",
         };
 
-  // In the floating panel the suggestion chips are only a starting point: they hide once
-  // the conversation has begun (and come back after Clear chat), leaving the space to it.
-  // The homepage card keeps them.
-  const showChips = variant === "card" || messages.length === 0;
+  // In the floating panel the suggestion chips appear only when the visitor starts a
+  // question (the question box gets focus) and hide once it is sent, leaving the space to
+  // the conversation. After Clear chat they come back the same way. The homepage card
+  // always shows them.
+  const [composing, setComposing] = useState(false);
+  const showChips = variant === "card" || (composing && messages.length === 0);
 
   // Keep the newest message in view inside the chat area (never scrolls the page).
   useEffect(() => {
@@ -60,11 +62,14 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
   }, [variant]);
 
   function submit(text: string) {
-    if (send(text)) setDraft("");
+    if (!send(text)) return;
+    setDraft("");
+    setComposing(false);
   }
 
   function ask(question: string) {
     if (!send(question) || variant !== "panel") return;
+    setComposing(false);
     // The clicked chip is about to disappear: keep the focus in the panel, on the question
     // box with a mouse or keyboard, or on the conversation on touch screens (no keyboard).
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
@@ -214,6 +219,7 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
             enterKeyHint="send"
             placeholder="Ask about his experience, skills or projects…"
             aria-describedby={ids.privacy}
+            onFocus={() => setComposing(true)}
             onChange={(event) => setDraft(event.target.value)}
           />
           <button
