@@ -869,11 +869,13 @@ function bundleLeaks() {
             text: c.textContent,
             demo: !!c.querySelector(".mini-ai-demo-pill"),
             pill: c.querySelector(".mini-ai-live-pill")?.textContent,
+            font: getComputedStyle(c.querySelector("#ask-faizan-question")).fontSize,
           };
         }, card);
         check(
-          `${tag}: live card: 'AI-powered portfolio guide', AI pill (no DEMO), AI status line, privacy notice`,
+          `${tag}: live card: 'AI-powered portfolio guide', AI pill (no DEMO), AI status line, privacy notice; question text ${width <= 560 ? "16px on phones (no iOS zoom)" : "13px"}`,
           head.live &&
+            head.font === (width <= 560 ? "16px" : "13px") &&
             head.text.includes("AI-powered portfolio guide") &&
             head.pill === "AI" &&
             !head.demo &&

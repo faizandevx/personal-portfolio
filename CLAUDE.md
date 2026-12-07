@@ -514,7 +514,9 @@ intentional differences.
 **Mobile refinements** (approved 2026-12-07; released as `7df7ed9`, `a5f36aa`, `14ea675` and `b1f1fb3`)
 
 40. Floating panel on phones (`AskFaizanChat` panel variant, `AskFaizanWidget`, `styles/ask-faizan.css`).
-    The homepage card is unchanged (the user checked it on a phone).
+    The homepage card is unchanged (the user checked it on a phone), except that its question text
+    is also 16px at ≤560px (approved 2026-12-08, so iOS Safari does not zoom in; `run.cjs` checks
+    16px at 390 and 360px and 13px above).
     - Suggestion chips (revised on 2026-12-07 and 2026-12-08 at the user's request): shown only while
       the visitor is typing (the question box has text), for every question, with a short fade
       (off for reduced motion). Not on open, focus or tap. They hide when the question is sent

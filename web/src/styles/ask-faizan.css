@@ -197,6 +197,11 @@
   .mini-ai-thread {
     max-height: 300px;
   }
+  /* 16px stops iOS Safari from zooming the page when a question box is focused
+     (the homepage card and the floating panel). */
+  .mini-ai-input {
+    font-size: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -441,10 +446,6 @@
   }
   .ask-widget-panel[data-keyboard="true"] .mini-ai-identity small {
     display: none;
-  }
-  /* 16px stops iOS Safari from zooming the page when the question box is focused. */
-  .ask-widget-panel .mini-ai-input {
-    font-size: 16px;
   }
 }
 /* While a keyboard is open (any width, for example a tablet) the question box comes first:

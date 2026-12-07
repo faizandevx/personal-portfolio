@@ -477,8 +477,8 @@ widget.
   - Only the conversation shrinks when the panel is short; the heading, question box and send button
     keep their size. While a keyboard is open the footer row is hidden and the suggestion chips form
     one row that scrolls sideways. On a screen 500px tall or less (a phone held sideways) the chips
-    and the footer row are hidden. On phones the question text is 16px, so iOS Safari does not zoom
-    in on focus.
+    and the footer row are hidden. On phones the question text is 16px (also on the homepage card),
+    so iOS Safari does not zoom in on focus.
   - The suggestion chips appear only while a question is being typed (the question box has text),
     for every question, and hide when it is sent or the box is emptied. The homepage card always
     keeps them.
