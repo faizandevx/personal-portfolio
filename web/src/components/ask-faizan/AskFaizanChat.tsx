@@ -36,14 +36,39 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
           title: "ask-faizan-panel-title",
         };
 
+  // In the floating panel the suggestion chips are only a starting point: they hide once
+  // the conversation has begun (and come back after Clear chat), leaving the space to it.
+  // The homepage card keeps them.
+  const showChips = variant === "card" || messages.length === 0;
+
   // Keep the newest message in view inside the chat area (never scrolls the page).
   useEffect(() => {
     const thread = threadRef.current;
     if (thread) thread.scrollTop = thread.scrollHeight;
   }, [messages, pending, failure]);
 
+  // The panel's chat area shrinks when an on-screen keyboard opens; keep the newest
+  // message in view then too.
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (variant !== "panel" || !thread) return;
+    const observer = new ResizeObserver(() => {
+      thread.scrollTop = thread.scrollHeight;
+    });
+    observer.observe(thread);
+    return () => observer.disconnect();
+  }, [variant]);
+
   function submit(text: string) {
     if (send(text)) setDraft("");
+  }
+
+  function ask(question: string) {
+    if (!send(question) || variant !== "panel") return;
+    // The clicked chip is about to disappear: keep the focus in the panel, on the question
+    // box with a mouse or keyboard, or on the conversation on touch screens (no keyboard).
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+    else threadRef.current?.focus();
   }
 
   return (
@@ -81,8 +106,14 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
             ✳
           </span>
           <div className="mini-ai-bubble assistant-bubble">
-            Hi! I’m an AI assistant for Faizan Ali’s portfolio. Ask me about his experience, skills,
-            projects or how to get in touch.
+            {variant === "panel" ? (
+              <>
+                Hi there! <span aria-hidden="true">👋</span> I’m Faizan’s AI assistant. Ask me
+                anything about his experience, skills, projects or how to reach him.
+              </>
+            ) : (
+              "Hi! I’m an AI assistant for Faizan Ali’s portfolio. Ask me about his experience, skills, projects or how to get in touch."
+            )}
           </div>
         </div>
         {messages.map((message) =>
@@ -139,22 +170,29 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
           </div>
         )}
       </div>
-      <div className="mini-ai-suggestions" aria-label="Try example questions">
-        <span className="mini-ai-suggest-label">EXPLORE A QUESTION</span>
-        <div className="mini-ai-chips">
-          {SCRIPTED_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              className="mini-ai-question"
-              data-ai-question={key}
-              disabled={pending}
-              onClick={() => send(SCRIPTED[key].question)}
-            >
-              {SCRIPTED[key].label}
-            </button>
-          ))}
-        </div>
+      <div
+        className="mini-ai-suggestions"
+        aria-label={showChips ? "Try example questions" : undefined}
+      >
+        {showChips && (
+          <>
+            <span className="mini-ai-suggest-label">EXPLORE A QUESTION</span>
+            <div className="mini-ai-chips">
+              {SCRIPTED_KEYS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="mini-ai-question"
+                  data-ai-question={key}
+                  disabled={pending}
+                  onClick={() => ask(SCRIPTED[key].question)}
+                >
+                  {SCRIPTED[key].label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <form
           className="mini-ai-form"
           onSubmit={(event) => {

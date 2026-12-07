@@ -188,13 +188,15 @@ module.exports = async function widgetChecks({
         expanded: document.querySelector(".ask-widget-launcher").getAttribute("aria-expanded"),
         name: document.querySelector(".ask-widget-launcher").getAttribute("aria-label"),
         chips: document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+        welcome: document.querySelector("#ask-faizan-panel .mini-ai-welcome .assistant-bubble")
+          ?.textContent,
         privacy: document
           .querySelector("#ask-faizan-panel .mini-ai-privacy")
           ?.textContent.includes("external AI provider (Groq)"),
       };
     });
     check(
-      "Enter opens a non-modal dialog labelled 'Ask Faizan AI', with the 3 chips, privacy note and focus in the question box",
+      "Enter opens a non-modal dialog labelled 'Ask Faizan AI', with the panel welcome, the 3 chips, privacy note and focus in the question box",
       opened.role === "dialog" &&
         opened.modal === "false" &&
         opened.label === "Ask Faizan AI" &&
@@ -202,6 +204,8 @@ module.exports = async function widgetChecks({
         opened.expanded === "true" &&
         opened.name === "Close Ask Faizan AI" &&
         opened.chips === 3 &&
+        opened.welcome ===
+          "Hi there! 👋 I’m Faizan’s AI assistant. Ask me anything about his experience, skills, projects or how to reach him." &&
         opened.privacy,
       JSON.stringify(opened),
     );
@@ -356,10 +360,12 @@ module.exports = async function widgetChecks({
     await p.fill("#ask-faizan-panel-question", "And what did he do before that?");
     await p.keyboard.press("Enter");
     await p.waitForSelector("#ask-faizan-panel .mini-ai-typing");
-    const panelPending = await p.evaluate(() =>
-      [...document.querySelectorAll("#ask-faizan-panel .mini-ai-question")].every(
-        (c) => c.disabled,
-      ),
+    // The panel's chips are hidden once the conversation has begun; its send button is
+    // what shows the pending state there.
+    const panelPending = await p.evaluate(
+      () =>
+        document.querySelector("#ask-faizan-panel .mini-ai-send").disabled &&
+        document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length === 0,
     );
     await p.waitForFunction(
       () => document.querySelectorAll("#ask-faizan-panel .mini-ai-answer-text").length === 2,
@@ -425,6 +431,7 @@ module.exports = async function widgetChecks({
       ["#ask-faizan-panel", "#home-contact"].map(
         (s) =>
           !!document.querySelector(`${s} .mini-ai-typing`) &&
+          document.querySelector(`${s} .mini-ai-send`).disabled &&
           [...document.querySelectorAll(`${s} .mini-ai-question`)].every((c) => c.disabled),
       ),
     );
@@ -488,5 +495,150 @@ module.exports = async function widgetChecks({
       JSON.stringify(motion),
     );
     await rm.ctx.close();
+  }
+
+  // 6. Panel suggestions hide once the conversation begins (the homepage card keeps them),
+  // and the question box stays visible when an on-screen keyboard shortens the panel.
+  {
+    resetRedis();
+    setGroq();
+    const { ctx, p } = await open({ ip: "192.0.2.163", path: "/" });
+    await p.click(launcher);
+    await p.waitForSelector(panel);
+    await p.click('#ask-faizan-panel .mini-ai-question[data-ai-question="banking"]');
+    const asked = await p.evaluate(() => ({
+      panelChips: document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+      label: !!document.querySelector("#ask-faizan-panel .mini-ai-suggest-label"),
+      cardChips: document.querySelectorAll("#home-contact .mini-ai-question").length,
+      cardWelcome: document
+        .querySelector("#home-contact .mini-ai-welcome .assistant-bubble")
+        ?.textContent.startsWith("Hi! I’m an AI assistant for Faizan Ali’s portfolio."),
+      focus: document.activeElement?.id,
+      form: !!document.querySelector("#ask-faizan-panel .mini-ai-form"),
+    }));
+    await p.waitForFunction(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-answer-text").length === 1,
+    );
+    await p.click("#ask-faizan-panel .mini-ai-clear");
+    const cleared = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
+    check(
+      "panel: a chip hides the suggestions (focus moves to the question box), the homepage card keeps its 3 chips and V21-era welcome, and Clear chat brings them back",
+      asked.panelChips === 0 &&
+        !asked.label &&
+        asked.cardChips === 3 &&
+        asked.cardWelcome &&
+        asked.focus === "ask-faizan-panel-question" &&
+        asked.form &&
+        cleared === 3,
+      JSON.stringify({ asked, cleared }),
+    );
+    await p.fill("#ask-faizan-panel-question", "Tell me about Faizan.");
+    await p.keyboard.press("Enter");
+    const typed = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
+    await p.waitForFunction(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-answer-text").length === 1,
+    );
+    check(
+      "panel: a typed first question hides the suggestions too",
+      typed === 0 && p.errs.length === 0,
+      `${typed} chips; ${p.errs.join(" | ")}`,
+    );
+    await ctx.close();
+
+    // Keyboard: a phone viewport shortened as the keyboard does it (the visual viewport),
+    // with and without suggestions.
+    for (const [width, height] of [
+      [390, 420],
+      [360, 360],
+    ]) {
+      const tag = `keyboard @${width}×${height}`;
+      const k = await open({ width, height: 800, ip: "192.0.2.164", path: "/experience" });
+      await k.p.click(launcher);
+      await k.p.waitForSelector(panel);
+      await k.p.setViewportSize({ width, height });
+      await sleep(200);
+      // Playwright can't open a real keyboard; mark it open as the visualViewport handler does.
+      await k.p.evaluate(() => {
+        document.querySelector("#ask-faizan-panel").dataset.keyboard = "true";
+      });
+      const measure = () =>
+        k.p.evaluate(() => {
+          const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+          const panelBox = r("#ask-faizan-panel");
+          const input = r("#ask-faizan-panel-question");
+          const send = r("#ask-faizan-panel .mini-ai-send");
+          return {
+            ok:
+              input.top >= panelBox.top &&
+              input.bottom <= panelBox.bottom &&
+              send.bottom <= panelBox.bottom &&
+              panelBox.bottom <= innerHeight,
+            panel: [panelBox.top, panelBox.bottom],
+            input: [input.top, input.bottom],
+            send: send.bottom,
+            footer: getComputedStyle(document.querySelector("#ask-faizan-panel .mini-ai-footer"))
+              .display,
+            chips: [...document.querySelectorAll("#ask-faizan-panel .mini-ai-question")].some(
+              (c) => c.getClientRects().length > 0,
+            ),
+            font: getComputedStyle(document.querySelector("#ask-faizan-panel-question")).fontSize,
+            vh: innerHeight,
+          };
+        });
+      const fresh = await measure();
+      await k.p.fill("#ask-faizan-panel-question", "Tell me about Faizan.");
+      await k.p.keyboard.press("Enter");
+      await k.p.waitForFunction(
+        () => document.querySelectorAll("#ask-faizan-panel .mini-ai-answer-text").length === 1,
+      );
+      await sleep(100);
+      const chatting = await measure();
+      const thread = await k.p.evaluate(() => {
+        const t = document.querySelector("#ask-faizan-panel .mini-ai-thread");
+        return Math.abs(t.scrollHeight - t.clientHeight - t.scrollTop) <= 2;
+      });
+      await k.p.screenshot({ path: `${SHOTS_DIR}/ask-faizan-widget-keyboard-${width}.png` });
+      check(
+        `${tag}: question box and send button inside the panel and the visible area, before and after the first question; suggestions and footer hidden while typing; 16px question text (no iOS zoom); newest message in view`,
+        fresh.ok &&
+          chatting.ok &&
+          fresh.footer === "none" &&
+          !fresh.chips &&
+          fresh.font === "16px" &&
+          thread &&
+          k.p.errs.length === 0,
+        JSON.stringify({ fresh, chatting, thread, errs: k.p.errs }),
+      );
+      await k.ctx.close();
+    }
+
+    // A phone held sideways: a short panel without a keyboard still shows the question box.
+    const l = await open({ width: 844, height: 390, ip: "192.0.2.165", path: "/experience" });
+    await l.p.click(launcher);
+    await l.p.waitForSelector(panel);
+    await sleep(300);
+    const side = await l.p.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const box = r("#ask-faizan-panel");
+      const input = r("#ask-faizan-panel-question");
+      const send = r("#ask-faizan-panel .mini-ai-send");
+      return {
+        inside: input.top >= box.top && send.bottom <= box.bottom && box.bottom <= innerHeight,
+        below: box.top >= 80,
+        panel: [box.top, box.bottom],
+        input: [input.top, input.bottom],
+      };
+    });
+    await l.p.screenshot({ path: `${SHOTS_DIR}/ask-faizan-widget-landscape-844.png` });
+    check(
+      "landscape @844×390: the question box and send button are inside the panel, below the floating header",
+      side.inside && side.below && l.p.errs.length === 0,
+      JSON.stringify({ side, errs: l.p.errs }),
+    );
+    await l.ctx.close();
   }
 };

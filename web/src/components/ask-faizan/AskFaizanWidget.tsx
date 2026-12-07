@@ -51,6 +51,8 @@ export default function AskFaizanWidget() {
       const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
       panel.style.setProperty("--ask-keyboard", `${Math.round(covered)}px`);
       panel.style.setProperty("--ask-viewport", `${Math.round(viewport.height)}px`);
+      // A keyboard (not just a browser toolbar) is open: the panel makes room for typing.
+      panel.dataset.keyboard = covered > 120 ? "true" : "false";
     };
     update();
     viewport.addEventListener("resize", update);

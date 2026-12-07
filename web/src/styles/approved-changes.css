@@ -542,6 +542,32 @@ html[data-theme="light"] .email-options {
     right: 11px;
   }
 }
+/*
+ * Mobile brand size (approved 2026-12-07). V21 shrinks the brand to 15px with a 31px icon
+ * at 620px and below, and hides the icon at 375px and below. It now stays closer to the
+ * desktop brand (18px, 34px icon), and the icon is always shown.
+ */
+@media (max-width: 620px) {
+  .brand {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 375px) {
+  .brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .brand-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .method-copy-btn,
   .email-options a,

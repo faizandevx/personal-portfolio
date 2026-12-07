@@ -65,7 +65,7 @@ npm run test:regression -- hero contact   # selected suites
 npm run test:regression:list              # suites and expected check counts
 npm run test:regression:parallel          # same checks, up to 3 suites at once (faster)
 npm run test:contact-delivery             # contact form delivery with a mock provider (61 checks, own build)
-npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (171 checks, own builds, about 10 min)
+npm run test:ask-faizan                   # Ask Faizan AI with mock Groq + Upstash (176 checks, own builds, about 10 min)
 ```
 
 ## Tech stack
@@ -474,10 +474,15 @@ widget.
   - On desktop and tablet it is up to 390 × 640px above the launcher, kept below the floating header.
   - On phones it is full width with 10px margins, and its height follows the visible viewport so the
     question box stays above the keyboard.
+  - Only the conversation shrinks when the panel is short; the heading, question box and send button
+    keep their size. While a keyboard is open, or on a screen 500px tall or less (a phone held
+    sideways), the suggestion chips and the footer row are hidden. On phones the question text is 16px, so iOS Safari does not zoom in on focus.
+  - The suggestion chips show when the conversation is empty. They hide after the first question
+    (typed or chosen) and come back after Clear chat. The homepage card always keeps them.
   - Enter or Space opens it. Escape or the close button closes it and returns focus to the launcher.
   - Motion is turned off for visitors who prefer reduced motion.
 - **Limitation:** the on-screen keyboard is handled with `visualViewport`, which the automated tests
-  cannot open, so check it on a real phone.
+  cannot open. They shorten the viewport instead, so check it on a real phone (iOS and Android).
 - **Status:** live on production since 2026-11-30 (commit `ed03994`). Automated and live checks
   passed at desktop and phone widths in both themes. The real iPhone keyboard check is still
   **pending**.
@@ -607,8 +612,9 @@ both themes:
   `#b84604` for normal text (4.75:1 or more) and `#e56122` for large headline accents
   (3.06:1 or more). Decorative orange and the whole dark theme keep `#f97338`. The footer
   timezone drops its `.87` opacity in the light theme (4.75:1).
-- **Pending footer LinkedIn icon:** now a labelled image (`role="img"`). It is not a link
-  or a focusable control until the URL is confirmed.
+- **Footer LinkedIn icon:** was a labelled image (`role="img"`) while the URL was pending.
+  Since change 26 it is a link to the confirmed profile, opening in a new tab with
+  `rel="noopener noreferrer"`, like GitHub's.
 - **Brand link:** its accessible name is "FA Faizan Ali, go to homepage", which starts with
   the visible text (WCAG 2.5.3).
 - **Favicon:** `src/app/icon.svg`, the FA brand icon, so there is no more `/favicon.ico` 404.

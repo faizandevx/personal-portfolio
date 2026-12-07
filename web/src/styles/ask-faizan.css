@@ -353,6 +353,17 @@
 .mini-ai-in-panel .mini-ai-suggestions {
   padding: 12px 18px 14px;
 }
+/* Only the conversation shrinks in a short panel, so the question box and the send
+   button stay visible (for example above an on-screen keyboard). */
+.mini-ai-in-panel .mini-ai-heading,
+.mini-ai-in-panel .mini-ai-suggestions,
+.mini-ai-in-panel .mini-ai-footer {
+  flex-shrink: 0;
+}
+/* The suggestion chips hide once the conversation has begun. */
+.mini-ai-in-panel .mini-ai-form:first-child {
+  margin-top: 0;
+}
 .mini-ai-in-panel .mini-ai-footer {
   padding: 12px 18px;
 }
@@ -397,6 +408,40 @@
   }
   .ask-widget[data-open="true"] .ask-widget-launcher {
     display: none;
+  }
+  .ask-widget-panel .mini-ai-conversation {
+    min-height: 0;
+  }
+  /* 16px stops iOS Safari from zooming the page when the question box is focused. */
+  .ask-widget-panel .mini-ai-input {
+    font-size: 16px;
+  }
+}
+/* While a keyboard is open (any width, for example a tablet) or on a short screen such as
+   a phone held sideways, the question box comes first: the suggestions and the footer row
+   give their space to the conversation, and come back when there is room again. */
+.ask-widget-panel[data-keyboard="true"] .mini-ai-conversation {
+  min-height: 0;
+}
+.ask-widget-panel[data-keyboard="true"] .mini-ai-suggest-label,
+.ask-widget-panel[data-keyboard="true"] .mini-ai-chips,
+.ask-widget-panel[data-keyboard="true"] .mini-ai-footer {
+  display: none;
+}
+.ask-widget-panel[data-keyboard="true"] .mini-ai-form {
+  margin-top: 0;
+}
+@media (max-height: 500px) {
+  .ask-widget-panel .mini-ai-conversation {
+    min-height: 0;
+  }
+  .ask-widget-panel .mini-ai-suggest-label,
+  .ask-widget-panel .mini-ai-chips,
+  .ask-widget-panel .mini-ai-footer {
+    display: none;
+  }
+  .ask-widget-panel .mini-ai-form {
+    margin-top: 0;
   }
 }
 

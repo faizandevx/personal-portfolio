@@ -427,7 +427,7 @@ intentional differences.
       text. Same link (`/about`), styling and card sizes (checked at five widths).
     - **Tests:** `npm run test:ask-faizan` (own builds with mock Groq on :4310 and mock Upstash on
       :4311, served on :3003, then a normal rebuild). Mock answers prove the integration, not the
-      real model's accuracy (171 checks, about 10 minutes). Not part of `test:regression`.
+      real model's accuracy (176 checks, about 10 minutes). Not part of `test:regression`.
 
 34. Floating Ask Faizan AI widget (approved 2026-11-29; released 2026-11-30 as `ed03994`, live).
     Frontend only: same `/api/ask-faizan`, Groq model, knowledge base, Upstash limits, validation
@@ -459,7 +459,7 @@ intentional differences.
       the re-render (on phones the launcher is hidden while the panel is open). The page stays
       usable. Fade/slide-in, off for reduced motion.
     - **No automatic requests:** nothing on load, open or navigation; only a submitted question.
-    - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (171 checks with
+    - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (176 checks with
       the rest of the suite). The on-screen keyboard behaviour on a real phone is not covered by
       the automated tests; the real iPhone check is still **pending** (see the status below).
 
@@ -509,6 +509,32 @@ intentional differences.
     rejected by the user (too crowded). The short label keeps V21's button rows at all 8 widths
     ("Explore the case study" wrapped at 1024 and 390px). The hero's "Explore my work ↗" still links
     `/projects`. The `about-page` suite applies the change to V21 (count unchanged).
+
+**Mobile refinements** (approved 2026-12-07)
+
+40. Floating panel on phones (`AskFaizanChat` panel variant, `AskFaizanWidget`, `styles/ask-faizan.css`).
+    The homepage card is unchanged (the user checked it on a phone).
+    - The suggestion chips and their label show only while the conversation is empty. They hide after
+      the first question, typed or chosen, and come back after Clear chat. After a chip, focus moves
+      to the question box (pointer: fine) or the conversation (touch), not the page.
+    - Panel welcome (requested 2026-12-07): "Hi there! 👋 I’m Faizan’s AI assistant. Ask me anything
+      about his experience, skills, projects or how to reach him." (the emoji is `aria-hidden`). It
+      stays clearly an AI assistant; never present the AI as Faizan himself. The card keeps its text.
+    - Only the conversation shrinks in a short panel (heading, suggestions and footer keep their size),
+      and it stays scrolled to the newest message when the panel resizes. At ≤560px its `min-height`
+      is 0 and the question text is 16px (iOS Safari zooms into smaller inputs).
+    - The widget sets `data-keyboard="true"` on the panel when `visualViewport` hides more than 120px.
+      The chips, their label and the footer row are then hidden (any width, for example a tablet);
+      they return when the keyboard closes. The same applies at a height of 500px or less (a phone
+      held sideways), where the question box was cut off before (a V21-era issue, found 2026-12-07).
+    - Tests (`widget.cjs`, +5, 176 in all): chips hide after a chip and after a typed question,
+      the card keeps its 3, Clear brings them back; at 390×420 and 360×360 the question box and send
+      button stay inside the panel and the viewport. A real keyboard can't be opened in Playwright,
+      so the suite shortens the viewport and sets `data-keyboard` itself; 844×390 checks landscape.
+41. Mobile brand size (`approved-changes.css`). V21: 15px text and 31px icon at ≤620px, 14px and no
+    icon at ≤375px. Now 17px and 34px at ≤620px, 16px and a 30px icon at ≤375px (gap 8px / 7px).
+    621–1100px keeps V21's 16px. Measured from 320 to 620px: no overlap, wrap or sideways scroll.
+    `harness.cjs` injects this file into V21, so parity suites compare the same brand.
 
 `harness.cjs` applies the site-wide markup changes above to every V21 page; `pages.regression.cjs`
 applies the page-specific ones. With Cache Components, visited routes stay in the DOM with
