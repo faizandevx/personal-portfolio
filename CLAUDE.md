@@ -461,7 +461,8 @@ intentional differences.
     - **No automatic requests:** nothing on load, open or navigation; only a submitted question.
     - **Tests:** `tests/ask-faizan/widget.cjs`, run by `npm run test:ask-faizan` (176 checks with
       the rest of the suite). The on-screen keyboard behaviour on a real phone is not covered by
-      the automated tests; the real iPhone check is still **pending** (see the status below).
+      the automated tests; the user confirmed the keyboard behaviour on a real phone on 2026-12-08
+      (change 40).
 
 **SEO audit follow-up** (approved 2026-12-01)
 
@@ -510,7 +511,7 @@ intentional differences.
     ("Explore the case study" wrapped at 1024 and 390px). The hero's "Explore my work ↗" still links
     `/projects`. The `about-page` suite applies the change to V21 (count unchanged).
 
-**Mobile refinements** (approved 2026-12-07)
+**Mobile refinements** (approved 2026-12-07; released as `7df7ed9`, `a5f36aa`, `14ea675` and `b1f1fb3`)
 
 40. Floating panel on phones (`AskFaizanChat` panel variant, `AskFaizanWidget`, `styles/ask-faizan.css`).
     The homepage card is unchanged (the user checked it on a phone).
@@ -651,9 +652,8 @@ Read this first when resuming after a compaction or in a new session.
   questions: launcher and panel at desktop and phone widths in both themes, focus handling, the
   shared conversation across client-side navigation and with the homepage card, Clear chat, no
   request on load or open, and no browser errors. Contact form mode, WhatsApp, CV, SEO, security
-  headers, cross-origin API protection and a bundle secret scan also passed. **Pending:** the
-  real iPhone keyboard test (question box above the on-screen keyboard). Do not report it as passed
-  until the user confirms it on the device.
+  headers, cross-origin API protection and a bundle secret scan also passed. The real-phone
+  keyboard test was pending until 2026-12-08 (see "Mobile refinements" below).
 - **SEO Phase 3 (2026-12-01):** changes 36 and 37, released as the signed `39389ee` and live (all 7
   routes, metadata, content and the key file verified on production). With the user's approval,
   IndexNow was submitted once on 2026-12-01 for `/projects/personal-portfolio`, `/experience` and
@@ -673,6 +673,19 @@ Read this first when resuming after a compaction or in a new session.
   `/projects` and `/about`. A request is not indexing: Google may take days to weeks. **Pending:**
   check URL Inspection / Pages in Search Console and Bing Webmaster Tools → IndexNow, and report
   indexing only from that data.
+- **Mobile refinements (2026-12-07/08):** changes 40 and 41, released in four signed commits:
+  `7df7ed9` (panel keyboard layout, 16px question text, landscape fix, panel welcome, mobile brand),
+  `a5f36aa` (chips hidden on open), `14ea675` (full-height panel over the header while typing, keyboard
+  closes after sending, smooth 0.3s resize) and `b1f1fb3` (chips only while typing). Before release:
+  `test:ask-faizan` 176/176, regression 696/696 across hero, toggle, drawer, scroll, footer, cv-modal,
+  homepage and pages (on the key-less dev server), e2e 2/2, lint, typecheck, format and build. Each
+  deployment was smoke-checked on production without sending AI questions. On 2026-12-08 the user
+  tested the live panel on their phone and confirmed everything works (keyboard, chips, smooth
+  resize, logo); the device model was not stated. Testing notes: run regression suites with
+  `web/.env.local` renamed (a live-AI dev server adds the widget and fails parity checks); local
+  Upstash latency from this PC (1.4–6 s per ping) can time out the 6 s limiter call and switch local
+  live tests to the scripted fallback, which production does not show; a `next dev` left running on
+  another port blocks the suites' own dev server.
 - Keep `.local/regression-2e/` as a backup. Do not delete it.
 
 ## Git

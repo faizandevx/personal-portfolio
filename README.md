@@ -489,9 +489,10 @@ widget.
   - Motion is turned off for visitors who prefer reduced motion.
 - **Limitation:** the on-screen keyboard is handled with `visualViewport`, which the automated tests
   cannot open. They shorten the viewport instead, so check it on a real phone (iOS and Android).
-- **Status:** live on production since 2026-11-30 (commit `ed03994`). Automated and live checks
-  passed at desktop and phone widths in both themes. The real iPhone keyboard check is still
-  **pending**.
+- **Status:** live on production since 2026-11-30 (commit `ed03994`); the mobile refinements above
+  were released on 2026-12-07/08 (`7df7ed9`, `a5f36aa`, `14ea675`, `b1f1fb3`). Automated and live
+  checks passed at desktop and phone widths in both themes, and the site owner confirmed the
+  keyboard behaviour on a real phone on 2026-12-08.
 
 ### Setup (once, by the site owner)
 
