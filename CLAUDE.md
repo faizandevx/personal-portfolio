@@ -514,18 +514,21 @@ intentional differences.
 
 40. Floating panel on phones (`AskFaizanChat` panel variant, `AskFaizanWidget`, `styles/ask-faizan.css`).
     The homepage card is unchanged (the user checked it on a phone).
-    - Suggestion chips (revised 2026-12-07 at the user's request, after release `7df7ed9`): hidden
-      when the panel opens; they appear (with a short fade, off for reduced motion) once the question
-      box gets focus, and hide when the first question is sent, typed or chosen. They stay hidden
-      during the conversation; Clear chat focuses the question box, so they come back. On desktop
-      the panel focuses the question box when it opens, so the chips show at once. After a chip,
-      focus moves to the question box (pointer: fine) or the conversation (touch), not the page.
+    - Suggestion chips (revised twice on 2026-12-07 at the user's request): hidden when the panel
+      opens; they appear (short fade, off for reduced motion) whenever a question is started (the
+      question box gets focus or input), for every question, and hide when it is sent, typed or
+      chosen. After a question, focus moves to the question box (pointer: fine) or the conversation
+      (touch), which closes the on-screen keyboard so the answer has the room.
     - Panel welcome (requested 2026-12-07): "Hi there! 👋 I’m Faizan’s AI assistant. Ask me anything
       about his experience, skills, projects or how to reach him." (the emoji is `aria-hidden`). It
       stays clearly an AI assistant; never present the AI as Faizan himself. The card keeps its text.
     - Only the conversation shrinks in a short panel (heading, suggestions and footer keep their size),
       and it stays scrolled to the newest message when the panel resizes. At ≤560px its `min-height`
       is 0 and the question text is 16px (iOS Safari zooms into smaller inputs).
+    - While typing on a phone (≤560px, `data-keyboard="true"`) the panel covers the floating header
+      (z-index 96) and fills the visible area above the keyboard (10px margins), with a compact
+      heading (no subtitle). Its height and position change over 0.3s, so the keyboard opening and
+      closing feels smooth (off for reduced motion).
     - The widget sets `data-keyboard="true"` on the panel when `visualViewport` hides more than 120px.
       The footer row and the chips' label are then hidden and the chips become one row that scrolls
       sideways (any width, for example a tablet); all return when the keyboard closes. At a height of
@@ -533,8 +536,9 @@ intentional differences.
       question box was cut off there before (a V21-era issue, found 2026-12-07).
     - Tests (`widget.cjs`, +5, 176 in all): chips hide after a chip and after a typed question,
       the card keeps its 3, Clear brings them back; on touch phones (390×844, 360×640) no chips on
-      open, 3 after tapping the question box, one row with the keyboard open, and the question box
-      and send button above the keyboard. A real keyboard can't be opened in Playwright, so the suite
+      open, 3 in one row after tapping the question box (first and next question), the panel over
+      the header with at least 60px of conversation, the keyboard closed after sending, and the
+      question box and send button above the keyboard. A real keyboard can't be opened in Playwright, so the suite
       sets `--ask-viewport`, `--ask-keyboard` and `data-keyboard` itself; 844×390 checks landscape.
 41. Mobile brand size (`approved-changes.css`). V21: 15px text and 31px icon at ≤620px, 14px and no
     icon at ≤375px. Now 17px and 34px at ≤620px, 16px and a 30px icon at ≤375px (gap 8px / 7px).

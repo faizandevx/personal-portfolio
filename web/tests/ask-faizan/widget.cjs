@@ -553,9 +553,10 @@ module.exports = async function widgetChecks({
     );
     await ctx.close();
 
-    // Phones: no chips when the panel opens; tapping the question box shows them. Playwright
-    // can't open a real keyboard, so the test sets what the visualViewport handler sets for
-    // one (the visible height, the covered height and data-keyboard).
+    // Phones: no chips when the panel opens; tapping the question box shows them, for every
+    // question. Playwright can't open a real keyboard, so the test sets what the
+    // visualViewport handler sets for one (the visible height, the covered height and
+    // data-keyboard), and resets it when the keyboard would close.
     for (const [width, height, keyboard] of [
       [390, 844, 336],
       [360, 640, 290],
@@ -572,21 +573,18 @@ module.exports = async function widgetChecks({
               (c) => c.getClientRects().length > 0,
             ).length,
         );
-      const onOpen = await chipCount();
-      await k.p.tap("#ask-faizan-panel-question");
-      const onTap = await chipCount();
-      const emulateKeyboard = () =>
-        k.p.evaluate(
+      const setKeyboard = async (open) => {
+        await k.p.evaluate(
           ([vh, kb]) => {
             const d = document.querySelector("#ask-faizan-panel");
             d.style.setProperty("--ask-viewport", `${vh - kb}px`);
             d.style.setProperty("--ask-keyboard", `${kb}px`);
-            d.dataset.keyboard = "true";
+            d.dataset.keyboard = kb > 0 ? "true" : "false";
           },
-          [height, keyboard],
+          [height, open ? keyboard : 0],
         );
-      await emulateKeyboard();
-      await sleep(250);
+        await sleep(450); // the panel's 0.3s height transition
+      };
       const measure = () =>
         k.p.evaluate((kb) => {
           const r = (s) => document.querySelector(s)?.getBoundingClientRect();
@@ -598,48 +596,66 @@ module.exports = async function widgetChecks({
             .map((c) => Math.round(c.getBoundingClientRect().top));
           return {
             ok:
+              panelBox.top >= 0 &&
               input.top >= panelBox.top &&
-              input.bottom <= panelBox.bottom &&
               send.bottom <= panelBox.bottom &&
-              panelBox.bottom <= innerHeight - kb &&
-              panelBox.top >= 80,
-            panel: [panelBox.top, panelBox.bottom],
-            input: [input.top, input.bottom],
+              panelBox.bottom <= innerHeight - kb,
+            panel: [Math.round(panelBox.top), Math.round(panelBox.bottom)],
+            input: [Math.round(input.top), Math.round(input.bottom)],
+            conversation: Math.round(r("#ask-faizan-panel .mini-ai-thread").height),
             chips,
-            oneRow: chips.length > 0 && chips.every((t) => t === chips[0]),
+            oneRow: chips.length === 3 && chips.every((t) => t === chips[0]),
             footer: getComputedStyle(document.querySelector("#ask-faizan-panel .mini-ai-footer"))
               .display,
             font: getComputedStyle(document.querySelector("#ask-faizan-panel-question")).fontSize,
+            z: getComputedStyle(document.querySelector("#ask-faizan-panel")).zIndex,
+            focus: document.activeElement?.className,
           };
-        }, keyboard);
+        }, kb);
+      let kb = 0;
+      const onOpen = await chipCount();
+      await k.p.tap("#ask-faizan-panel-question");
+      kb = keyboard;
+      await setKeyboard(true);
       const typing = await measure();
       await k.p.fill("#ask-faizan-panel-question", "Tell me about Faizan.");
       await k.p.keyboard.press("Enter");
+      const sent = await measure();
+      kb = 0;
+      await setKeyboard(false);
       await k.p.waitForFunction(
         () => document.querySelectorAll("#ask-faizan-panel .mini-ai-answer-text").length === 1,
       );
-      await emulateKeyboard();
-      await sleep(150);
-      const chatting = await measure();
+      const reading = await measure();
+      await k.p.tap("#ask-faizan-panel-question");
+      kb = keyboard;
+      await setKeyboard(true);
+      const again = await measure();
       const thread = await k.p.evaluate(() => {
         const t = document.querySelector("#ask-faizan-panel .mini-ai-thread");
         return Math.abs(t.scrollHeight - t.clientHeight - t.scrollTop) <= 2;
       });
       await k.p.screenshot({ path: `${SHOTS_DIR}/ask-faizan-widget-keyboard-${width}.png` });
       check(
-        `${tag}: no chips on open, 3 after tapping the question box; with the keyboard open the chips are one row and the question box and send button stay above it; chips gone after the question; footer hidden while typing; 16px question text; newest message in view`,
+        `${tag}: no chips on open; tapping the question box shows them, for the first and the next question; while typing the panel fills the area above the keyboard (over the header) with the chips in one row, the question box and send button visible and room for the conversation; after sending, the chips hide and the keyboard closes (focus on the conversation) and the panel returns below the header`,
         onOpen === 0 &&
-          onTap === 3 &&
           typing.ok &&
           typing.oneRow &&
-          typing.chips.length === 3 &&
-          chatting.ok &&
-          chatting.chips.length === 0 &&
+          typing.conversation >= 60 &&
+          typing.z === "96" &&
           typing.footer === "none" &&
           typing.font === "16px" &&
+          sent.chips.length === 0 &&
+          sent.focus.includes("mini-ai-thread") &&
+          reading.ok &&
+          reading.panel[0] >= 80 &&
+          reading.chips.length === 0 &&
+          again.ok &&
+          again.oneRow &&
+          again.conversation >= 60 &&
           thread &&
           k.p.errs.length === 0,
-        JSON.stringify({ onOpen, onTap, typing, chatting, thread, errs: k.p.errs }),
+        JSON.stringify({ onOpen, typing, sent, reading, again, thread, errs: k.p.errs }),
       );
       await k.ctx.close();
     }

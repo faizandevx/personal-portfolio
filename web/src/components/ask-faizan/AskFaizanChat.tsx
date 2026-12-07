@@ -36,12 +36,11 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
           title: "ask-faizan-panel-title",
         };
 
-  // In the floating panel the suggestion chips appear only when the visitor starts a
-  // question (the question box gets focus) and hide once it is sent, leaving the space to
-  // the conversation. After Clear chat they come back the same way. The homepage card
-  // always shows them.
+  // In the floating panel the suggestion chips appear whenever the visitor starts a
+  // question (the question box gets focus or input) and hide once it is sent, leaving the
+  // space to the conversation. The homepage card always shows them.
   const [composing, setComposing] = useState(false);
-  const showChips = variant === "card" || (composing && messages.length === 0);
+  const showChips = variant === "card" || composing;
 
   // Keep the newest message in view inside the chat area (never scrolls the page).
   useEffect(() => {
@@ -64,16 +63,20 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
   function submit(text: string) {
     if (!send(text)) return;
     setDraft("");
-    setComposing(false);
+    if (variant === "panel") afterQuestion();
   }
 
   function ask(question: string) {
-    if (!send(question) || variant !== "panel") return;
-    setComposing(false);
-    // The clicked chip is about to disappear: keep the focus in the panel, on the question
-    // box with a mouse or keyboard, or on the conversation on touch screens (no keyboard).
+    if (send(question) && variant === "panel") afterQuestion();
+  }
+
+  // After a question in the panel the chips hide and the focus stays in the panel: on the
+  // question box with a mouse or keyboard, or on the conversation on touch screens, which
+  // closes the on-screen keyboard so the answer has the room (the panel grows smoothly).
+  function afterQuestion() {
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
     else threadRef.current?.focus();
+    setComposing(false);
   }
 
   return (
@@ -220,7 +223,10 @@ export default function AskFaizanChat({ variant, headerAction }: AskFaizanChatPr
             placeholder="Ask about his experience, skills or projects…"
             aria-describedby={ids.privacy}
             onFocus={() => setComposing(true)}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setComposing(true);
+            }}
           />
           <button
             type="submit"

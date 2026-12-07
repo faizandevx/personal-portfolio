@@ -422,6 +422,26 @@
   .ask-widget-panel .mini-ai-conversation {
     min-height: 0;
   }
+  /* The panel follows the keyboard smoothly as it opens and closes. */
+  .ask-widget-panel {
+    transition:
+      height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* While typing, the panel uses the whole visible area above the keyboard, over the
+     floating header, and its heading is compact, so the conversation keeps its room. */
+  .ask-widget-panel[data-keyboard="true"] {
+    z-index: 96;
+    bottom: calc(var(--ask-keyboard, 0px) + 10px);
+    height: calc(var(--ask-viewport, 100dvh) - 20px);
+  }
+  .ask-widget-panel[data-keyboard="true"] .mini-ai-heading {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .ask-widget-panel[data-keyboard="true"] .mini-ai-identity small {
+    display: none;
+  }
   /* 16px stops iOS Safari from zooming the page when the question box is focused. */
   .ask-widget-panel .mini-ai-input {
     font-size: 16px;
@@ -482,5 +502,8 @@
   .mini-ai-in-panel .mini-ai-suggest-label,
   .mini-ai-in-panel .mini-ai-chips {
     animation: none;
+  }
+  .ask-widget-panel {
+    transition: none;
   }
 }
