@@ -514,11 +514,12 @@ intentional differences.
 
 40. Floating panel on phones (`AskFaizanChat` panel variant, `AskFaizanWidget`, `styles/ask-faizan.css`).
     The homepage card is unchanged (the user checked it on a phone).
-    - Suggestion chips (revised twice on 2026-12-07 at the user's request): hidden when the panel
-      opens; they appear (short fade, off for reduced motion) whenever a question is started (the
-      question box gets focus or input), for every question, and hide when it is sent, typed or
-      chosen. After a question, focus moves to the question box (pointer: fine) or the conversation
-      (touch), which closes the on-screen keyboard so the answer has the room.
+    - Suggestion chips (revised on 2026-12-07 and 2026-12-08 at the user's request): shown only while
+      the visitor is typing (the question box has text), for every question, with a short fade
+      (off for reduced motion). Not on open, focus or tap. They hide when the question is sent
+      (typed or chosen; a chip clears the typed text) or the box is emptied. After a question,
+      focus moves to the question box (pointer: fine) or the conversation (touch), which closes the
+      on-screen keyboard so the answer has the room.
     - Panel welcome (requested 2026-12-07): "Hi there! 👋 I’m Faizan’s AI assistant. Ask me anything
       about his experience, skills, projects or how to reach him." (the emoji is `aria-hidden`). It
       stays clearly an AI assistant; never present the AI as Faizan himself. The card keeps its text.
@@ -536,7 +537,7 @@ intentional differences.
       question box was cut off there before (a V21-era issue, found 2026-12-07).
     - Tests (`widget.cjs`, +5, 176 in all): chips hide after a chip and after a typed question,
       the card keeps its 3, Clear brings them back; on touch phones (390×844, 360×640) no chips on
-      open, 3 in one row after tapping the question box (first and next question), the panel over
+      open or tap, 3 in one row once typing starts (first and next question), the panel over
       the header with at least 60px of conversation, the keyboard closed after sending, and the
       question box and send button above the keyboard. A real keyboard can't be opened in Playwright, so the suite
       sets `--ask-viewport`, `--ask-keyboard` and `data-keyboard` itself; 844×390 checks landscape.

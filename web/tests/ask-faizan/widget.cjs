@@ -199,14 +199,14 @@ module.exports = async function widgetChecks({
       };
     });
     check(
-      "Enter opens a non-modal dialog labelled 'Ask Faizan AI', with the panel welcome, the 3 chips, privacy note and focus in the question box",
+      "Enter opens a non-modal dialog labelled 'Ask Faizan AI', with the panel welcome, no chips until typing starts, privacy note and focus in the question box",
       opened.role === "dialog" &&
         opened.modal === "false" &&
         opened.label === "Ask Faizan AI" &&
         opened.focus === "ask-faizan-panel-question" &&
         opened.expanded === "true" &&
         opened.name === "Close Ask Faizan AI" &&
-        opened.chips === 3 &&
+        opened.chips === 0 &&
         opened.welcome ===
           "Hi there! 👋 I’m Faizan’s AI assistant. Ask me anything about his experience, skills, projects or how to reach him." &&
         opened.privacy,
@@ -509,8 +509,16 @@ module.exports = async function widgetChecks({
     const { ctx, p } = await open({ ip: "192.0.2.163", path: "/" });
     await p.click(launcher);
     await p.waitForSelector(panel);
+    const beforeTyping = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
+    await p.keyboard.type("Wh");
+    const whileTyping = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
     await p.click('#ask-faizan-panel .mini-ai-question[data-ai-question="banking"]');
     const asked = await p.evaluate(() => ({
+      draft: document.querySelector("#ask-faizan-panel-question").value,
       panelChips: document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
       label: !!document.querySelector("#ask-faizan-panel .mini-ai-suggest-label"),
       cardChips: document.querySelectorAll("#home-contact .mini-ai-question").length,
@@ -527,16 +535,30 @@ module.exports = async function widgetChecks({
     const cleared = await p.evaluate(
       () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
     );
+    await p.keyboard.type("Te");
+    const typingAgain = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
+    await p.keyboard.press("Backspace");
+    await p.keyboard.press("Backspace");
+    const emptied = await p.evaluate(
+      () => document.querySelectorAll("#ask-faizan-panel .mini-ai-question").length,
+    );
     check(
-      "panel: a chip hides the suggestions (focus moves to the question box), the homepage card keeps its 3 chips and V21-era welcome, and Clear chat (which focuses the question box) brings them back",
-      asked.panelChips === 0 &&
+      "panel: chips only while typing (none on open, 3 after typing); a chip sends, clears the typed text and hides them (focus stays in the question box); none after Clear chat until typing again; emptying the box hides them; the homepage card keeps its 3 chips and V21-era welcome",
+      beforeTyping === 0 &&
+        whileTyping === 3 &&
+        asked.draft === "" &&
+        typingAgain === 3 &&
+        emptied === 0 &&
+        asked.panelChips === 0 &&
         !asked.label &&
         asked.cardChips === 3 &&
         asked.cardWelcome &&
         asked.focus === "ask-faizan-panel-question" &&
         asked.form &&
-        cleared === 3,
-      JSON.stringify({ asked, cleared }),
+        cleared === 0,
+      JSON.stringify({ beforeTyping, whileTyping, asked, cleared, typingAgain, emptied }),
     );
     await p.fill("#ask-faizan-panel-question", "Tell me about Faizan.");
     await p.keyboard.press("Enter");
@@ -615,8 +637,10 @@ module.exports = async function widgetChecks({
       let kb = 0;
       const onOpen = await chipCount();
       await k.p.tap("#ask-faizan-panel-question");
+      const onTap = await chipCount();
       kb = keyboard;
       await setKeyboard(true);
+      await k.p.keyboard.type("Tell me");
       const typing = await measure();
       await k.p.fill("#ask-faizan-panel-question", "Tell me about Faizan.");
       await k.p.keyboard.press("Enter");
@@ -628,8 +652,10 @@ module.exports = async function widgetChecks({
       );
       const reading = await measure();
       await k.p.tap("#ask-faizan-panel-question");
+      const tapAgain = await chipCount();
       kb = keyboard;
       await setKeyboard(true);
+      await k.p.keyboard.type("And");
       const again = await measure();
       const thread = await k.p.evaluate(() => {
         const t = document.querySelector("#ask-faizan-panel .mini-ai-thread");
@@ -637,8 +663,10 @@ module.exports = async function widgetChecks({
       });
       await k.p.screenshot({ path: `${SHOTS_DIR}/ask-faizan-widget-keyboard-${width}.png` });
       check(
-        `${tag}: no chips on open; tapping the question box shows them, for the first and the next question; while typing the panel fills the area above the keyboard (over the header) with the chips in one row, the question box and send button visible and room for the conversation; after sending, the chips hide and the keyboard closes (focus on the conversation) and the panel returns below the header`,
+        `${tag}: no chips on open or on tapping the question box; typing shows them, for the first and the next question; while typing the panel fills the area above the keyboard (over the header) with the chips in one row, the question box and send button visible and room for the conversation; after sending, the chips hide and the keyboard closes (focus on the conversation) and the panel returns below the header`,
         onOpen === 0 &&
+          onTap === 0 &&
+          tapAgain === 0 &&
           typing.ok &&
           typing.oneRow &&
           typing.conversation >= 60 &&
@@ -655,7 +683,17 @@ module.exports = async function widgetChecks({
           again.conversation >= 60 &&
           thread &&
           k.p.errs.length === 0,
-        JSON.stringify({ onOpen, typing, sent, reading, again, thread, errs: k.p.errs }),
+        JSON.stringify({
+          onOpen,
+          onTap,
+          tapAgain,
+          typing,
+          sent,
+          reading,
+          again,
+          thread,
+          errs: k.p.errs,
+        }),
       );
       await k.ctx.close();
     }

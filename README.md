@@ -479,9 +479,9 @@ widget.
     one row that scrolls sideways. On a screen 500px tall or less (a phone held sideways) the chips
     and the footer row are hidden. On phones the question text is 16px, so iOS Safari does not zoom
     in on focus.
-  - The suggestion chips are hidden when the panel opens and appear whenever a question is started
-    (the question box gets focus or input; on desktop the panel focuses it at once). They hide when
-    the question is sent, typed or chosen. The homepage card always keeps them.
+  - The suggestion chips appear only while a question is being typed (the question box has text),
+    for every question, and hide when it is sent or the box is emptied. The homepage card always
+    keeps them.
   - While typing on a phone the panel covers the floating header and fills the area above the
     keyboard, with a compact heading. After a question the keyboard closes, and the panel resizes
     smoothly (0.3s, off for reduced motion).
